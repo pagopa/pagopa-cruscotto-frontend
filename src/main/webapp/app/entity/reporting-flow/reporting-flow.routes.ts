@@ -4,7 +4,10 @@ import { Routes } from '@angular/router';
 import { UserRouteAccessService } from 'app/core/auth/user-route-access.service';
 import { StationRoutingResolve } from '../station/route/station-routing-resolve.service';
 import { RicercaFlussiRendicontazioneComponent } from './ricerca-flussi-rendicontazione-component/ricerca-flussi-rendicontazione.component';
-import { RicercaFlussiRendicontazioneDetailComponent } from './ricerca-flussi-rendicontazione-detail/ricerca-flussi-rendicontazione-detail.component';
+import {
+  flowResolver,
+  RicercaFlussiRendicontazioneDetailComponent,
+} from './ricerca-flussi-rendicontazione-detail/ricerca-flussi-rendicontazione-detail.component';
 
 const reportingFlowRoutes: Routes = [
   {
@@ -22,7 +25,7 @@ const reportingFlowRoutes: Routes = [
     //     authorities: [Authority.STATION_INQUIRY],
     // },
     resolve: {
-      station: StationRoutingResolve,
+      flow: flowResolver,
     },
     canActivate: [UserRouteAccessService],
   },

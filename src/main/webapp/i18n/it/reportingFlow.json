@@ -1,0 +1,40 @@
+{
+  "pagopaCruscottoApp": {
+    "reportingFlow": {
+      "title": "Flussi di rendicontazione",
+      "flowTab": "Flows",
+      "iurTab": "IUR",
+      "filter": {
+        "flowId": "ID flusso",
+        "dateRange": "Data",
+        "paTransfer": "PA transfer",
+        "iuv": "IUV",
+        "iur": "IUR"
+      },
+      "result": {
+        "flowId": "ID flusso",
+        "iuv": "IUV",
+        "iur": "IUR",
+        "insertedTimestamp": "Data di inserimento",
+        "revisionOrdinal": "Revisione",
+        "pspIntermediaryId": "ID intermediario PSP",
+        "paymentCount": "Numero pagamenti",
+        "paidAmount": "Importo pagato"
+      },
+      "detail": {
+        "title": "Dettaglio flusso di rendicontazione",
+        "flowId": "ID flusso",
+        "psp": "PSP",
+        "insertedTimestamp": "Data di inserimento",
+        "flowDateTime": "Data flusso",
+        "settlementDate": "Data di regolamento",
+        "paymentCount": "Numero pagamenti",
+        "paidAmount": "Importo pagato",
+        "pspIntermediaryId": "PSP intermediario",
+        "creditorInstitutionId": "ID Dominio",
+        "reason": "Causale",
+        "revisionId": "ID unico revisione"
+      }
+    }
+  }
+}

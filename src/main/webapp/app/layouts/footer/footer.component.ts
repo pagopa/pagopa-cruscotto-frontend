@@ -21,19 +21,16 @@ export default class FooterComponent {
   private readonly defaultApimRoot = 'https://api.dev.platform.pagopa.it/smo';
 
   private readonly http = inject(HttpClient);
-  private readonly profileService = inject(ProfileService);
 
   constructor() {
-    this.profileService.getProfileInfo().subscribe(profileInfo => {
-      this.beVersion = profileInfo.build?.version ?? 'undefined';
-    });
-
-    this.loadMicroserviceVersions();
-  }
-
-  private loadMicroserviceVersions(): void {
+    const beInfoUrl = this.buildServiceInfoUrl('cruscotto');
     const sertInfoUrl = this.buildServiceInfoUrl('cruscotto-sert');
     const ingestorInfoUrl = this.buildServiceInfoUrl('cruscotto-ingestor');
+
+    const beVersion$ = this.http.get<InfoResponse>(beInfoUrl).pipe(
+      map(response => response.build?.version ?? 'undefined'),
+      catchError(() => of('undefined')),
+    );
 
     const sertVersion$ = this.http.get<InfoResponse>(sertInfoUrl).pipe(
       map(response => response.build?.version ?? 'undefined'),
@@ -45,13 +42,16 @@ export default class FooterComponent {
       catchError(() => of('undefined')),
     );
 
-    forkJoin({ sertVersion: sertVersion$, ingestorVersion: ingestorVersion$ }).subscribe(({ sertVersion, ingestorVersion }) => {
-      this.sertVersion = sertVersion;
-      this.ingestorVersion = ingestorVersion;
-    });
+    forkJoin({ beVersion: beVersion$, sertVersion: sertVersion$, ingestorVersion: ingestorVersion$ }).subscribe(
+      ({ beVersion, sertVersion, ingestorVersion }) => {
+        this.beVersion = beVersion;
+        this.sertVersion = sertVersion;
+        this.ingestorVersion = ingestorVersion;
+      },
+    );
   }
 
-  private buildServiceInfoUrl(serviceName: 'cruscotto-sert' | 'cruscotto-ingestor'): string {
+  private buildServiceInfoUrl(serviceName: 'cruscotto' | 'cruscotto-sert' | 'cruscotto-ingestor'): string {
     const serviceBaseUrl = SERVER_API_URL
       ? SERVER_API_URL.replace(/\/cruscotto\/v1\/?$/, `/${serviceName}/v1`).replace(/\/$/, '')
       : `${this.defaultApimRoot}/${serviceName}/v1`;

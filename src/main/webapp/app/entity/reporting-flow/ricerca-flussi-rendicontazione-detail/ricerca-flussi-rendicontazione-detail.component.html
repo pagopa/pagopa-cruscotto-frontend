@@ -1,1 +1,124 @@
-<p>ricerca-flussi-rendicontazione-detail works!</p>
+<div>
+  <div class="d-flex align-items-center justify-content-between w-100 mb-5">
+    <div class="h2" jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.title">Dettaglio flusso di rendicontazione</div>
+    <button mat-flat-button><mat-icon>undo</mat-icon><span jhiTranslate="entity.action.back">Back</span></button>
+  </div>
+
+  <mat-card class="mat-elevation-z8">
+    <mat-card-content>
+      <div class="row">
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.psp">PSP</span>
+          <p class="p-2 bg-light">{{ flow().pspName }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.flowId">ID flusso</span>
+          <p class="p-2 bg-light">{{ flow().flowId }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.insertedTimestamp">Timestamp di inserimento</span>
+          <p class="p-2 bg-light">{{ flow().insertedTimestamp | date: 'yyyy-MM-dd HH:mm:ss.SSS' }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.flowDateTime">Data e ora del flusso</span>
+          <p class="p-2 bg-light">{{ flow().flowDateTime | date: 'yyyy-MM-dd HH:mm:ss.SSS' }}</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.settlementDate">Data di liquidazione</span>
+          <p class="p-2 bg-light">{{ flow().settlementDate | date: 'yyyy-MM-dd' }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.paymentCount">Conteggio pagamenti</span>
+          <p class="p-2 bg-light">{{ flow().paymentsCount }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.paidAmount">Importo pagamenti</span>
+          <p class="p-2 bg-light">{{ flow().paidAmount | currency: 'EUR' }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.pspIntermediaryId">ID intermediario PSP</span>
+          <p class="p-2 bg-light">{{ flow().pspIntermediaryName }}</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.creditorInstitutionId">ID Dominio</span>
+          <p class="p-2 bg-light">{{ flow().creditorInstitutionId }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.reason">Causale</span>
+          <p class="p-2 bg-light">{{ flow().reason }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.detail.revisionId">ID unico</span>
+          <p class="p-2 bg-light">{{ flow().revisionId }}</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+  <mat-card class="mat-elevation-z8">
+    <mat-card-content>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        @if (tableState.isLoadingResults) {
+          <div class="spinner-border spinner-border-sm text-primary">Loading...</div>
+        } @else if (tableState.resultsLength === 0) {
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.result.noResult">Nessun risultato trovato</span>
+        }
+      </div>
+      <table mat-table [dataSource]="dataSource" class="w-100" matSort matSortDisableClear>
+        <ng-container matColumnDef="iuv">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="iuv">
+            {{ 'pagopaCruscottoApp.reportingFlow.result.iuv' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row">{{ row.iuv }}</td>
+        </ng-container>
+        <ng-container matColumnDef="iuv">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="iuv">
+            {{ 'pagopaCruscottoApp.reportingFlow.result.iuv' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row">{{ row.iuv }}</td>
+        </ng-container>
+        <ng-container matColumnDef="iur">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="iur">
+            {{ 'pagopaCruscottoApp.reportingFlow.result.iur' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row">{{ row.iur }}</td>
+        </ng-container>
+        <ng-container matColumnDef="idTransfer">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="idTransfer">
+            {{ 'pagopaCruscottoApp.reportingFlow.result.idTransfer' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row">{{ row.idTransfer }}</td>
+        </ng-container>
+        <ng-container matColumnDef="iuv">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="iuv">
+            {{ 'pagopaCruscottoApp.reportingFlow.result.iuv' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row">{{ row.iuv }}</td>
+        </ng-container>
+        <ng-container matColumnDef="iuv">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="iuv">
+            {{ 'pagopaCruscottoApp.reportingFlow.result.iuv' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row">{{ row.iuv }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        @if (tableState.resultsLength > 0) {
+          <mat-paginator
+            [pageSize]="tableState.pageSize"
+            [hidePageSize]="true"
+            [pageIndex]="tableState.page"
+            [disabled]="tableState.isLoadingResults"
+            [length]="tableState.resultsLength"
+            (page)="getPayments($event)"
+            showFirstLastButtons
+            aria-label="Select page"
+          ></mat-paginator>
+        }
+      </table>
+    </mat-card-content>
+  </mat-card>
+</div>

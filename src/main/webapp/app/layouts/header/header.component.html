@@ -36,8 +36,6 @@
           </ng-container>
         </ng-container>
 
-        <button mat-button class="nav-item-btn">Flussi di rendicontazione</button>
-
         <button
           mat-button
           class="nav-item-btn"
@@ -146,13 +144,7 @@
         </button>
       </ng-container>
 
-      <button
-        mat-menu-item
-        class="header-nav-menu-item"
-        [routerLink]="ricercaMassivaItem.route"
-        [routerLinkActive]="['active']"
-        *jhiHasAnyAuthorityMenu="[ricercaMassivaItem]"
-      >
+      <button mat-menu-item class="header-nav-menu-item" [routerLink]="['/entity/reporting-flow']" [routerLinkActive]="['active']">
         Flussi di rendicontazione
       </button>
     </mat-menu>
@@ -262,12 +254,6 @@
                   {{ 'global.menu.account.passwordExpired' | translate }}
                 </button>
               </mat-list-item>
-              <!-- <mat-list-item role="menuitem" *ngIf="isAuthenticated() && !hasAuthorityChangePasswordExpired()">
-                <button mat-stroked-button color="primary" [routerLink]="'/account/password'" class="w-100" aria-label="changePassword">
-                  <mat-icon fontSet="material-symbols-outlined">password</mat-icon>
-                  {{ 'global.menu.account.password' | translate }}
-                </button>
-              </mat-list-item> -->
               <mat-list-item role="menuitem" *ngIf="isAuthenticated() && !hasAuthorityChangePasswordExpired()">
                 <button mat-stroked-button color="primary" (click)="goToSettings()" class="w-100" aria-label="changeSettings">
                   <mat-icon fontSet="material-symbols-outlined">settings</mat-icon>

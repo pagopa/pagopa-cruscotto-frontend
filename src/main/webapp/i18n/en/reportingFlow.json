@@ -1,0 +1,40 @@
+{
+  "pagopaCruscottoApp": {
+    "reportingFlow": {
+      "title": "Reporting flows",
+      "flowTab": "Flows",
+      "iurTab": "IUR",
+      "filter": {
+        "flowId": "Flow ID",
+        "dateRange": "Date range",
+        "paTransfer": "PA transfer",
+        "iuv": "IUV",
+        "iur": "IUR"
+      },
+      "result": {
+        "flowId": "Flow ID",
+        "iuv": "IUV",
+        "iur": "IUR",
+        "insertedTimestamp": "Insertion date",
+        "revisionOrdinal": "Revision",
+        "pspIntermediaryId": "PSP intermediary ID",
+        "paymentCount": "Number of payments",
+        "paidAmount": "Paid amount"
+      },
+      "detail": {
+        "title": "Reporting flow details",
+        "flowId": "Flow ID",
+        "psp": "PSP",
+        "insertedTimestamp": "Insertion date",
+        "flowDateTime": "Flow date",
+        "settlementDate": "Settlement date",
+        "paymentCount": "Number of payments",
+        "paidAmount": "Paid amount",
+        "pspIntermediaryId": "PSP intermediary ID",
+        "creditorInstitutionId": "Creditor Institution ID",
+        "reason": "Reason",
+        "revisionId": "Revision ID"
+      }
+    }
+  }
+}

@@ -137,7 +137,7 @@ export default class HeaderComponent implements OnInit, OnDestroy {
         {
           label: 'global.menu.registry.ricercaOperazioni',
           route: '/entity/pago-pa/ricerca-operazioni',
-          permission: Authority.SERT_SEARCH,
+          permission: Authority.PAGOPA_TAXONOMY_AGGREGATE_POSITION_INQUIRY, //TODO SERT_SEARCH
           xSmall: true,
           small: true,
           medium: true,

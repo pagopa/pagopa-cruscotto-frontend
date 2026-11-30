@@ -24,3 +24,17 @@ function setupProxy({ tls }) {
 }
 
 module.exports = setupProxy;
+
+// function setupProxy({ tls }) {
+//   const serverResources = ['/api'];
+//   return [
+//     {
+//       context: serverResources,
+//       target: 'https://api.dev.platform.pagopa.it',
+//       secure: false,
+//       changeOrigin: tls,
+//     },
+//   ];
+// }
+
+// module.exports = setupProxy;
