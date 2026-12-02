@@ -29,7 +29,6 @@
           </mat-panel-title>
         </mat-expansion-panel-header>
 
-        <!-- Riga 1: PA Emittente -->
         <div class="row">
           <div class="col-lg-4">
             <mat-form-field class="d-block mb-2">
@@ -44,9 +43,9 @@
             <mat-form-field class="d-block mb-2">
               <mat-label jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.nav">Numero Avviso (NAV)</mat-label>
               <input matInput formControlName="nav" maxlength="18" />
-              <mat-error *ngIf="searchForm.get('nav')?.hasError('pattern')"
-                >Formato non valido: inserire massimo 18 cifre numeriche.</mat-error
-              >
+              <mat-error *ngIf="searchForm.get('nav')?.hasError('pattern')">
+                Formato non valido: inserire massimo 18 cifre numeriche.
+              </mat-error>
             </mat-form-field>
           </div>
           <div class="col-lg-4">
@@ -58,32 +57,7 @@
           </div>
         </div>
 
-        <!-- Hint esclusività -->
-        <!-- <div class="row mb-2">
-          <div class="col-12">
-            <p class="text-muted small mb-1">
-              <mat-icon fontSet="material-symbols-outlined"
-                        style="font-size:16px; vertical-align:middle;">info</mat-icon>
-              <span jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.exclusiveHint">
-                Indicare un solo campo tra IUV, Token, ID Carrello e Informazioni Aggiuntive
-              </span>
-            </p>
-            <div *ngIf="searchForm.hasError('exclusiveFieldRequired') && (searchForm.dirty || searchForm.touched)"
-                 class="text-danger small">
-              <span jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.exclusiveHint">
-                Indicare un solo campo tra IUV, Token, ID Carrello e Informazioni Aggiuntive
-              </span>
-            </div>
-          </div>
-        </div> -->
-
         <div class="row">
-          <!-- <div class="col-lg-3">
-            <mat-form-field class="d-block mb-2">
-              <mat-label jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.iuv">IUV</mat-label>
-              <input matInput formControlName="iuv" />
-            </mat-form-field>
-          </div> -->
           <div class="col-lg-4">
             <mat-form-field class="d-block mb-2">
               <mat-label jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.token">Token</mat-label>
@@ -94,7 +68,7 @@
             </mat-form-field>
           </div>
           <div class="col-lg-4">
-            <mat-form-field class="d-block mb-2">
+            <mat-form-field class="d-block">
               <mat-label jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.idCarrello">ID Carrello</mat-label>
               <input matInput formControlName="idCarrello" maxlength="255" />
               <mat-error *ngIf="searchForm.get('idCarrello')?.hasError('pattern')">
@@ -103,32 +77,64 @@
             </mat-form-field>
           </div>
           <div class="col-lg-4">
-            <mat-form-field class="d-block mb-2">
+            <mat-form-field class="d-block">
               <mat-label jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.extra">Informazioni Aggiuntive</mat-label>
               <input matInput formControlName="extra" />
             </mat-form-field>
           </div>
         </div>
 
-        <div class="row" *ngIf="searchForm.hasError('paEmittenteSolo') && (searchForm.dirty || searchForm.touched)">
-          <div class="col-12">
-            <div class="text-danger small mb-2" jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.paEmittenteSolo">
-              La ricerca per sola PA Emittente non è consentita. Aggiungere almeno un altro criterio.
-            </div>
+        <div class="row row-cols-auto justify-content-start align-content-center">
+          <div class="mt-2">
+            <mat-checkbox formControlName="fromHistory" (change)="onHistoryToggle($event.checked)">
+              <span jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.history">cerca sullo storico</span>
+            </mat-checkbox>
           </div>
+
+          <div class="mt-2" *ngIf="searchForm.get('fromHistory')?.value">
+            <mat-checkbox formControlName="fromOnline">
+              <span jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.online">cerca sull'online</span>
+            </mat-checkbox>
+          </div>
+
+          @if (searchForm.get('fromHistory')?.value) {
+            <mat-form-field class="history-picker">
+              <mat-label jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.dateFrom">Periodo da</mat-label>
+              <input matInput [matDatepicker]="dpFrom" formControlName="dateFrom" [matDatepickerFilter]="dateFromFilter" />
+              <mat-hint>MM/YYYY</mat-hint>
+              <mat-datepicker-toggle matIconSuffix [for]="dpFrom"></mat-datepicker-toggle>
+              <mat-datepicker #dpFrom startView="multi-year" (monthSelected)="setMonthAndYear('from', $event, dpFrom, dpTo)">
+              </mat-datepicker>
+            </mat-form-field>
+            <mat-form-field class="history-picker">
+              <mat-label jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.dateTo">Periodo da</mat-label>
+              <input matInput [matDatepicker]="dpTo" formControlName="dateTo" [matDatepickerFilter]="dateToFilter" />
+              <mat-hint>MM/YYYY</mat-hint>
+              <mat-datepicker-toggle matIconSuffix [for]="dpTo"></mat-datepicker-toggle>
+              <mat-datepicker #dpTo startView="multi-year" (monthSelected)="setMonthAndYear('to', $event, dpTo)"> </mat-datepicker>
+            </mat-form-field>
+          }
         </div>
 
-        <div class="row" *ngIf="searchForm.hasError('exclusiveFieldsConflict') && (searchForm.dirty || searchForm.touched)">
-          <div class="col-12">
-            <div class="text-danger small mb-2" jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.exclusiveFieldsConflict">
-              Inserire solo uno tra IUV, Token, ID Carrello o Informazioni Aggiuntive.
-            </div>
-          </div>
-        </div>
-
-        <!-- Azioni -->
+        <!-- Errori -->
         <mat-action-row class="d-block">
+          <!-- Pulsanti -->
           <div class="d-flex justify-content-end align-items-center">
+            @if (searchForm.hasError('dateFromOrDateToRequired') && (searchForm.dirty || searchForm.touched)) {
+              <span class="text-danger small" jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.dateFromOrDateToRequired">
+                Per la ricerca sullo storico, indicare la data di inizio e la data di fine.
+              </span>
+            }
+            @if (searchForm.hasError('exclusiveFieldsConflict') && (searchForm.dirty || searchForm.touched)) {
+              <span class="text-danger small" jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.exclusiveFieldsConflict">
+                Inserire solo uno tra IUV, Token, ID Carrello o Informazioni Aggiuntive.
+              </span>
+            }
+            @if (searchForm.hasError('searchParametersRequired') && (searchForm.dirty || searchForm.touched)) {
+              <span class="text-danger small" jhiTranslate="pagopaCruscottoApp.ricercaOperazioni.filter.searchParametersRequired">
+                Indicare almeno un parametro di ricerca; se si indica la PA Emittente, compilare anche un altro parametro.
+              </span>
+            }
             <button
               type="submit"
               id="search"
@@ -137,7 +143,6 @@
               [disabled]="searchForm.invalid || isLoadingResults"
               [title]="'entity.action.search' | translate"
             >
-              <!-- TODO: add authority check  *jhiHasAnyAuthority="Authority.RICERCA_OPERAZIONI_INQUIRY"-->
               <mat-icon fontSet="material-symbols-outlined">search</mat-icon>
               <span jhiTranslate="entity.action.search">Cerca</span>
             </button>
@@ -233,6 +238,7 @@
                       mat-icon-button
                       color="primary"
                       [routerLink]="['/entity/pago-pa/ricerca-operazioni', row.paEmittente, row.numeroAvviso, 'view']"
+                      [queryParams]="getDetailQueryParams()"
                       [matTooltip]="'pagopaCruscottoApp.ricercaOperazioni.result.detail' | translate"
                     >
                       <mat-icon fontSet="material-symbols-outlined">open_in_new</mat-icon>
