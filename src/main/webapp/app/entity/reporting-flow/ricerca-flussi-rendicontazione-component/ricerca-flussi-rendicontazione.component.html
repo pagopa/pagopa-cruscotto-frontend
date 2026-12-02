@@ -2,7 +2,7 @@
   <div class="h2" jhiTranslate="pagopaCruscottoApp.reportingFlow.title">Flussi di rendicontazione</div>
   <button mat-flat-button><mat-icon>undo</mat-icon><span jhiTranslate="entity.action.back">Back</span></button>
 </div>
-<form role="form" novalidate (ngSubmit)="getResults()" [formGroup]="searchForm">
+<form role="form" novalidate (ngSubmit)="search()" [formGroup]="searchForm">
   <mat-accordion>
     <mat-expansion-panel class="criteri-ricerca mb-4" [expanded]="true">
       <mat-expansion-panel-header>
@@ -21,8 +21,8 @@
         <mat-form-field class="col-md-4">
           <mat-label jhiTranslate="pagopaCruscottoApp.reportingFlow.filter.dateRange">Data</mat-label>
           <mat-date-range-input [formGroup]="searchForm" [rangePicker]="dp">
-            <input matStartDate formControlName="arrivalFrom" />
-            <input matEndDate formControlName="arrivalTo" />
+            <input matStartDate formControlName="businessDayFrom" />
+            <input matEndDate formControlName="businessDayTo" />
           </mat-date-range-input>
           <mat-date-range-picker #dp></mat-date-range-picker>
         </mat-form-field>
@@ -40,7 +40,7 @@
         </mat-form-field>
       </div>
       <div class="d-flex justify-content-end">
-        <button mat-flat-button color="primary" type="submit">
+        <button mat-flat-button color="primary" type="submit" [disabled]="searchForm.invalid">
           <mat-icon>search</mat-icon>
           <span jhiTranslate="entity.action.search">Cerca</span>
         </button>
@@ -79,7 +79,7 @@
     class="w-100"
     matSort
     matSortDisableClear
-    (matSortChange)="getResults($event, 'fdr')"
+    (matSortChange)="sortFdrTable($event)"
     [hidden]="fdrTableState.isLoadingResults && fdrTableState.resultsLength > 0"
   >
     <ng-container matColumnDef="flowId">
@@ -121,7 +121,14 @@
     <ng-container matColumnDef="action">
       <th mat-header-cell *matHeaderCellDef></th>
       <td mat-cell *matCellDef="let row">
-        <button mat-icon-button color="primary" type="button" (click)="openDetail(row)" [matTooltip]="'Vedi dettaglio'">
+        <button
+          mat-icon-button
+          color="primary"
+          type="button"
+          (click)="openDetail(row)"
+          [matTooltip]="'Vedi dettaglio'"
+          [routerLink]="[row.revisionId]"
+        >
           <mat-icon>visibility</mat-icon>
         </button>
       </td>
@@ -129,7 +136,7 @@
     <tr mat-header-row *matHeaderRowDef="fdrTableState.displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: fdrTableState.displayedColumns"></tr>
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell font-weight-bold">
+      <td class="mat-cell font-weight-bold" colspan="10">
         @if (fdrTableState.isLoadingResults) {
           <div><span class="spinner-border spinner-border-sm text-primary p-1"></span>Loading...</div>
         } @else if (fdrTableState.resultsLength === 0) {
@@ -147,7 +154,7 @@
         [pageIndex]="fdrTableState.page"
         [disabled]="fdrTableState.isLoadingResults"
         [length]="fdrTableState.resultsLength"
-        (page)="getResults($event, 'fdr')"
+        (page)="changeFdrPage($event)"
         showFirstLastButtons
         aria-label="Select page"
       ></mat-paginator>
@@ -162,7 +169,7 @@
     class="w-100"
     matSort
     matSortDisableClear
-    (matSortChange)="getResults($event, 'iur')"
+    (matSortChange)="sortIurTable($event)"
     [hidden]="iurTableState.isLoadingResults && iurTableState.resultsLength > 0"
   >
     <ng-container matColumnDef="iuv">
@@ -252,7 +259,7 @@
         [pageIndex]="iurTableState.page"
         [disabled]="iurTableState.isLoadingResults"
         [length]="iurTableState.resultsLength"
-        (page)="getResults($event, 'iur')"
+        (page)="changeIurPage($event)"
         showFirstLastButtons
         aria-label="Select page"
       ></mat-paginator>

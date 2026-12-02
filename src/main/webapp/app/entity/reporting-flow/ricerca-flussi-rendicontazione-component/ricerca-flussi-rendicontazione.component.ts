@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { ReportingFlowService } from '../reporting-flow.service';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { IReportingFlow, IReportingFlowSearchResponse } from '../reporting-flow.model';
+import { IReportingFlow, IReportingFlowOccurrenceSearchResponse, IReportingFlowSearchResponse } from '../reporting-flow.model';
 import { catchError, Observable, of } from 'rxjs';
 import { PageEvent } from '@angular/material/paginator';
 import { MatSortModule, Sort } from '@angular/material/sort';
@@ -18,13 +18,19 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslateModule } from '@ngx-translate/core';
 import { DatePipe } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
+
+const exactlyOneSearchIdentifierValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const searchIdentifiers = ['flowId', 'iur', 'iuv'].filter(identifier => `${control.get(identifier)?.value ?? ''}`.trim().length > 0);
+  return searchIdentifiers.length === 1 ? null : { exactlyOneSearchIdentifier: true };
+};
 
 @Component({
   selector: 'jhi-ricerca-flussi-rendicontazione-component',
   imports: [
     NgTemplateOutlet,
+    RouterLink,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
@@ -68,85 +74,89 @@ export class RicercaFlussiRendicontazioneComponent {
     displayedColumns: ['iuv', 'flowId', 'insertedTimestamp', 'revisionOrdinal', 'iur', 'action'],
   };
   fb: FormBuilder = new FormBuilder();
-  searchForm = this.fb.group({
-    flowId: [''],
-    arrivalFrom: [''],
-    arrivalTo: [''],
-    paTransfer: [''], //?
-    iuv: [''], //?
-    iur: [''], //?
-    scope: [''],
-    creditorInstitutionId: [''],
-  });
+  searchForm = this.fb.group(
+    {
+      flowId: [''],
+      businessDayFrom: [''],
+      businessDayTo: [''],
+      paTransfer: [''], //?
+      iuv: [''], //?
+      iur: [''], //?
+      scope: [''],
+      creditorInstitutionId: [''],
+    },
+    { validators: [exactlyOneSearchIdentifierValidator] },
+  );
 
-  // ngAfterViewInit() {
-  //   // If the user changes the sort order, reset back to the first page.
-  //   this.sort.sortChange.subscribe(() => (this.paginator.pageIndex = 0));
-
-  //   // If sort order or page changes, load a new page of data
-  //   merge(this.sort.sortChange, this.paginator.page)
-  //     .pipe(
-  //       switchMap((sortEvent, pageEvent) => {
-  //         this.isLoadingResults = true;
-  //         return )
-  //           .pipe(catchError(() => of([])));
-  //       })
-  //     )
-  //     .subscribe(data => {
-  //       this.isLoadingResults = false;
-  //       this.dataSource = Array.isArray(data) ? data : [];
-  //     });
-  // }
-
-  getResults(event?: PageEvent | Sort, table?: 'fdr' | 'iur') {
+  search(page?: number, sort?: string) {
     this.fdrTableState.isLoadingResults = true;
     this.iurTableState.isLoadingResults = true;
-    if (!event && !table) {
-      this.reportingFlowService
-        .search(this.buildPageRequest(0))
-        .pipe(catchError(() => of([])))
-        .subscribe(data => {
-          this.fdrTableState.enabled = true;
-          this.fdrTableState.isLoadingResults = false;
-          this.fdrTableState.dataSource = Array.isArray(data) ? data : [];
-          this.fdrTableState.resultsLength = Array.isArray(data) ? data.length : 0; //TODO x-total-count
-        });
+    const formValues = this.searchForm.getRawValue();
+    const params = {
+      businessDayFrom: formValues.businessDayFrom || undefined,
+      businessDayTo: formValues.businessDayTo || undefined,
+      paTransfer: formValues.paTransfer || undefined,
+      page: page ?? 0,
+      sort: sort || undefined,
+    };
+    let request$: Observable<IReportingFlowSearchResponse | IReportingFlowOccurrenceSearchResponse> | undefined;
+    if (formValues.flowId) {
+      request$ = this.reportingFlowService.searchFlows({
+        flowId: formValues.flowId,
+        ...params,
+      });
+    } else if (formValues.iuv) {
+      request$ = this.reportingFlowService.searchOccurrencesByIuv({
+        iuv: formValues.iuv,
+        ...params,
+      });
+    } else if (formValues.iur) {
+      request$ = this.reportingFlowService.searchOccurrencesByIur({ iur: formValues.iur, ...params });
     }
-    if (table === 'fdr') {
-      const page = event && event instanceof PageEvent ? event.pageIndex : this.fdrTableState.page;
-      const sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
-      this.reportingFlowService
-        .search(this.buildPageRequest(page, sort))
-        .pipe(catchError(() => of([])))
-        .subscribe(data => {
-          this.fdrTableState.isLoadingResults = false;
-          this.fdrTableState.dataSource = Array.isArray(data) ? data : [];
-          this.fdrTableState.resultsLength = Array.isArray(data) ? data.length : 0; //TODO x-total-count
-        });
-    } else if (table === 'iur') {
-      // this.iurTableState.page = event.pageIndex;
+    if (request$) {
+      request$.pipe(catchError(() => of([]))).subscribe(data => {
+        this.fdrTableState.isLoadingResults = false;
+        this.iurTableState.isLoadingResults = false;
+        if (Array.isArray(data) && data.length > 0) {
+          if ('flowId' in data[0]) {
+            this.fdrTableState.enabled = true;
+            this.fdrTableState.dataSource = data as IReportingFlowSearchResponse;
+            this.fdrTableState.resultsLength = data.length; //TODO x-total-count
+          } else if ('occurrenceId' in data[0]) {
+            this.iurTableState.enabled = true;
+            this.iurTableState.dataSource = data as IReportingFlowOccurrenceSearchResponse;
+            this.iurTableState.resultsLength = data.length; //TODO x-total-count
+          }
+        } else {
+          this.fdrTableState.enabled = false;
+          this.iurTableState.enabled = false;
+          this.fdrTableState.dataSource = [];
+          this.iurTableState.dataSource = [];
+          this.fdrTableState.resultsLength = 0;
+          this.iurTableState.resultsLength = 0;
+        }
+      });
     }
+  }
+
+  sortFdrTable(event: Sort) {
+    const sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
+    this.search(undefined, sort);
+  }
+  sortIurTable(event: Sort) {
+    const sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
+    this.search(undefined, sort);
+  }
+  changeFdrPage(event: PageEvent) {
+    this.search(event.pageIndex);
+  }
+  changeIurPage(event: PageEvent) {
+    this.search(event.pageIndex);
   }
 
   openDetail(el: IReportingFlow) {
-    if (el.flowId) {
-      void this.router.navigate([el.flowId], { relativeTo: this.route });
+    if (el.revisionId) {
+      void this.router.navigate([el.revisionId], { relativeTo: this.route });
     }
-  }
-
-  private buildPageRequest(page: number, sort?: string) {
-    const formValues = this.searchForm.getRawValue();
-    return {
-      flowId: formValues.flowId ?? undefined,
-      arrivalFrom: formValues.arrivalFrom ?? undefined,
-      arrivalTo: formValues.arrivalTo ?? undefined,
-      paTransfer: formValues.paTransfer ?? undefined,
-      iuv: formValues.iuv ?? undefined,
-      iur: formValues.iur ?? undefined,
-      scope: formValues.scope ?? undefined,
-      creditorInstitutionId: formValues.creditorInstitutionId ?? undefined,
-      page: page,
-      sort: sort || undefined,
-    };
   }
 }

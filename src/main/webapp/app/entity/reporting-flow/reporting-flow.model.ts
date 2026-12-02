@@ -80,36 +80,24 @@ export interface ReportingFlowRevisionPaymentSearchOptions {
   sort?: string;
 }
 
-export interface ReportingFlowSearchRequest {
-  flowId?: string;
-  arrivalFrom?: string;
-  arrivalTo?: string;
+export interface ReportingFlowSearchOptions {
   paTransfer?: string;
-  iuv?: string;
-  iur?: string;
-  scope?: string;
-  creditorInstitutionId?: string;
+  businessDayFrom?: string;
+  businessDayTo?: string;
   page?: number;
   size?: number;
-  sort?: string[];
+  sort?: string; //TODO flowSort on openapi 0.7
 }
 
-export interface ReportingFlowOccurrenceSearchOptions {
-  arrivalFrom?: string;
-  arrivalTo?: string;
-  scope?: string;
-  creditorInstitutionId?: string;
-  page?: number;
-  size?: number;
-  sort?: string[];
+export interface ReportingFlowSearchRequest extends ReportingFlowSearchOptions {
+  flowId: string;
 }
 
-export interface ReportingFlowOccurrenceByIuvRequest extends ReportingFlowOccurrenceSearchOptions {
+export interface ReportingFlowOccurrenceByIuvRequest extends ReportingFlowSearchOptions {
   iuv: string;
-  flowId?: string;
 }
 
-export interface ReportingFlowOccurrenceByIurRequest extends ReportingFlowOccurrenceSearchOptions {
+export interface ReportingFlowOccurrenceByIurRequest extends ReportingFlowSearchOptions {
   iur: string;
 }
 

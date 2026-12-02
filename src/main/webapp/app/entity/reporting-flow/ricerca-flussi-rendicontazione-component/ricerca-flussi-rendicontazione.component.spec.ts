@@ -19,4 +19,31 @@ describe('RicercaFlussiRendicontazioneComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should only allow searching with exactly one search identifier', () => {
+    const searchButton: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+
+    expect(searchButton.disabled).toBe(true);
+
+    component.searchForm.controls.flowId.setValue('flow-1');
+    fixture.detectChanges();
+    expect(searchButton.disabled).toBe(false);
+
+    component.searchForm.controls.iur.setValue('iur-1');
+    fixture.detectChanges();
+    expect(searchButton.disabled).toBe(true);
+
+    component.searchForm.controls.flowId.setValue('');
+    fixture.detectChanges();
+    expect(searchButton.disabled).toBe(false);
+
+    component.searchForm.controls.iur.setValue('   ');
+    component.searchForm.controls.iuv.setValue('iuv-1');
+    fixture.detectChanges();
+    expect(searchButton.disabled).toBe(false);
+
+    component.searchForm.controls.iuv.setValue('');
+    fixture.detectChanges();
+    expect(searchButton.disabled).toBe(true);
+  });
 });
