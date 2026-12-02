@@ -4,6 +4,12 @@
       "home": {
         "title": "Operation Search"
       },
+      "dialog": {
+        "historySearch": {
+          "title": "Confirm history search",
+          "question": "Do you want to perform a search in the history?"
+        }
+      },
       "filter": {
         "paEmittente": "Issuing PA (Tax Code)",
         "nav": "NAV",
@@ -16,7 +22,8 @@
         "dateFrom": "Period from",
         "dateTo": "Period to",
         "exclusiveHint": "Provide only one value among NAV, IUV, Token, Cart ID and Additional Information",
-        "paEmittenteSolo": "Searching by Issuing PA only is not allowed. Please add at least one more search criterion.",
+        "searchParametersRequired": "Provide at least one search parameter; if an Issuing PA is provided, also provide another parameter.",
+        "dateFromOrDateToRequired": "For a history search, provide both the start and end dates.",
         "exclusiveFieldsConflict": "Provide only one among IUV, Token, Cart ID or Additional Information."
       },
       "result": {

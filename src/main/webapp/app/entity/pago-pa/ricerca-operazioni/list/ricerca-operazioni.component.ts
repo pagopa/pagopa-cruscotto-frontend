@@ -3,7 +3,7 @@ import { Router, RouterModule } from '@angular/router';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { addToFilter, getFilterValue } from '../../../../shared/pagination/filter-util.pagination';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
-import { Subscription } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDatepicker, MatDatepickerModule } from '@angular/material/datepicker';
@@ -26,8 +26,20 @@ import { IOperazioneRicercaResponse, IOperazioneRicercaRow, RicercaOperazioniMod
 import { RicercaOperazioniService } from '../service/ricerca-operazioni.service';
 import { RicercaOperazioniFilter } from './ricerca-operazioni.filter';
 import dayjs from '../../../../config/dayjs';
+import { ConfirmModalOptions } from '../../../../shared/modal/confirm-modal-options.model';
+import { ConfirmModalService } from '../../../../shared/modal/confirm-modal.service';
+import { ModalResult } from '../../../../shared/modal/modal-results.enum';
 
-const paEmittenteSoloValidator = (control: AbstractControl): ValidationErrors | null => {
+const historyPeriodRequiredValidator = (control: AbstractControl): ValidationErrors | null => {
+  const formValue = control.value as {
+    fromHistory?: boolean;
+    dateFrom?: dayjs.Dayjs | null;
+    dateTo?: dayjs.Dayjs | null;
+  };
+  return formValue.fromHistory && (!formValue.dateFrom || !formValue.dateTo) ? { dateFromOrDateToRequired: true } : null;
+};
+
+const searchParametersRequiredValidator = (control: AbstractControl): ValidationErrors | null => {
   const formValue = control.value as {
     paEmittente?: string | null;
     nav?: string | null;
@@ -35,14 +47,17 @@ const paEmittenteSoloValidator = (control: AbstractControl): ValidationErrors | 
     token?: string | null;
     idCarrello?: string | null;
     extra?: string | null;
-    fromHistory?: boolean;
   };
-  const hasOther = [formValue.nav, formValue.iuv, formValue.token, formValue.idCarrello, formValue.extra].some(v => !!v?.trim());
-  return !!formValue.paEmittente?.trim() && !hasOther && !formValue.fromHistory ? { paEmittenteSolo: true } : null;
+  const searchParameters = [formValue.paEmittente, formValue.nav, formValue.iuv, formValue.token, formValue.idCarrello, formValue.extra];
+  const filledSearchParameters = searchParameters.filter(fieldValue => !!fieldValue?.trim());
+
+  return filledSearchParameters.length < (formValue.paEmittente?.trim() ? 2 : 1) ? { searchParametersRequired: true } : null;
 };
 
 const exclusiveSearchFieldsValidator = (control: AbstractControl): ValidationErrors | null => {
   const formValue = control.value as {
+    nav?: string | null;
+    paEmittente?: string | null;
     iuv?: string | null;
     token?: string | null;
     idCarrello?: string | null;
@@ -109,8 +124,10 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
   private readonly service = inject(RicercaOperazioniService);
   private readonly locationHelper = inject(LocaltionHelper);
   private readonly fb = inject(FormBuilder);
+  private readonly confirmModalService = inject(ConfirmModalService);
 
   private readonly subscriptions = new Subscription();
+  private searchSubscription?: Subscription;
 
   searchForm = this.fb.group(
     {
@@ -123,9 +140,9 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
       fromHistory: [false],
       dateFrom: new FormControl<dayjs.Dayjs | null>(null),
       dateTo: new FormControl<dayjs.Dayjs | null>(null),
-      fromOnline: [],
+      fromOnline: [false],
     },
-    { validators: [paEmittenteSoloValidator, exclusiveSearchFieldsValidator] },
+    { validators: [searchParametersRequiredValidator, historyPeriodRequiredValidator, exclusiveSearchFieldsValidator] },
   );
 
   constructor() {
@@ -138,6 +155,7 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.updateForm();
+    this.subscribeToFormChanges();
 
     if (this.locationHelper.getIsBack()) {
       this.loadPage();
@@ -152,6 +170,7 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+    this.searchSubscription?.unsubscribe();
   }
 
   search(): void {
@@ -160,6 +179,31 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.searchForm.get('fromHistory')?.value) {
+      const confirmOptions = new ConfirmModalOptions(
+        'pagopaCruscottoApp.ricercaOperazioni.dialog.historySearch.title',
+        'pagopaCruscottoApp.ricercaOperazioni.dialog.historySearch.question',
+        undefined,
+        undefined,
+      );
+
+      this.confirmModalService
+        .save({ width: '500px' }, confirmOptions)
+        .pipe(take(1))
+        .subscribe((result: ModalResult) => {
+          if (result !== ModalResult.CONFIRMED) {
+            return;
+          }
+
+          this.executeSearch();
+        });
+      return;
+    }
+
+    this.executeSearch();
+  }
+
+  private executeSearch(): void {
     this.populateFilter();
     this.page = 1;
     this.loadPage();
@@ -174,6 +218,7 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
       idCarrello: '',
       extra: '',
       fromHistory: false,
+      fromOnline: false,
       dateFrom: null,
       dateTo: null,
     });
@@ -203,8 +248,32 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
     };
   }
 
+  subscribeToFormChanges(): void {
+    const controls: AbstractControl[] = [
+      this.searchForm.controls.fromHistory,
+      this.searchForm.controls.fromOnline,
+      this.searchForm.controls.dateFrom,
+      this.searchForm.controls.dateTo,
+    ];
+
+    controls.forEach(control => {
+      this.subscriptions.add(
+        control.valueChanges.subscribe(() => {
+          this.searchSubscription?.unsubscribe();
+          this.searchSubscription = undefined;
+          this.clearResults();
+          this.isLoadingResults = false;
+          this.spinner.hide('isLoadingResults');
+        }),
+      );
+    });
+  }
+
   onHistoryToggle(enabled: boolean): void {
-    if (!enabled) {
+    if (enabled) {
+      this.searchForm.get('dateFrom')?.setValue(dayjs().subtract(12, 'month').startOf('month'));
+      this.searchForm.get('dateTo')?.setValue(dayjs().subtract(7, 'month').endOf('month'));
+    } else {
       this.clearDateRange();
     }
   }
@@ -242,6 +311,7 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
       idCarrello: getFilterValue(this.filter, RicercaOperazioniFilter.ID_CARRELLO),
       extra: getFilterValue(this.filter, RicercaOperazioniFilter.EXTRA),
       fromHistory: getFilterValue(this.filter, RicercaOperazioniFilter.FROM_HISTORY),
+      fromOnline: getFilterValue(this.filter, RicercaOperazioniFilter.FROM_ONLINE),
       dateFrom: getFilterValue(this.filter, RicercaOperazioniFilter.DATE_FROM),
       dateTo: getFilterValue(this.filter, RicercaOperazioniFilter.DATE_TO),
     });
@@ -261,6 +331,7 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
     addToFilter(this.filter, this.searchForm.get('extra'), RicercaOperazioniFilter.EXTRA);
     addToFilter(this.filter, this.searchForm.get('fromHistory'), RicercaOperazioniFilter.FROM_HISTORY);
     if (this.searchForm.get('fromHistory')?.value) {
+      addToFilter(this.filter, this.searchForm.get('fromOnline'), RicercaOperazioniFilter.FROM_ONLINE);
       addToFilter(this.filter, this.searchForm.get('dateFrom'), RicercaOperazioniFilter.DATE_FROM);
       addToFilter(this.filter, this.searchForm.get('dateTo'), RicercaOperazioniFilter.DATE_TO);
     }
@@ -297,10 +368,11 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
   }
 
   private loadPage(): void {
-    const { paEmittente, nav, iuv, token, idCarrello, extra, fromHistory, dateFrom, dateTo } = this.searchForm.value;
+    const { paEmittente, nav, iuv, token, idCarrello, extra, fromHistory, fromOnline, dateFrom, dateTo } = this.searchForm.value;
     const mode = this.detectMode();
     if (!mode && !fromHistory) return;
 
+    this.searchSubscription?.unsubscribe();
     this.filter.mode = mode;
     this.filter.search = true;
     this._search = true;
@@ -309,7 +381,7 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
 
     this.spinner.show('isLoadingResults');
 
-    this.service
+    this.searchSubscription = this.service
       .search({
         pa: paEmittente?.trim() || undefined,
         nav: nav?.trim() || undefined,
@@ -319,6 +391,7 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
         dateFrom: fromHistory ? dateFrom?.format('YYYY-MM-DD') : undefined,
         dateTo: fromHistory ? dateTo?.format('YYYY-MM-DD') : undefined,
         fromHistory: fromHistory ? true : undefined,
+        fromOnline: fromHistory && fromOnline ? false : undefined,
         info: extra?.trim() || undefined,
         page: this.page - 1,
         size: this.pageSize,
@@ -339,7 +412,12 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
       });
   }
 
-  setMonthAndYear(toOrFrom: 'to' | 'from', date: dayjs.Dayjs, datepicker: MatDatepicker<any>) {
+  private clearResults(): void {
+    this.data = [];
+    this.resultsLength = 0;
+  }
+
+  setMonthAndYear(toOrFrom: 'to' | 'from', date: dayjs.Dayjs, datepicker: MatDatepicker<any>, datepickerTo?: MatDatepicker<any>) {
     date.add(date.utcOffset(), 'minutes').toJSON();
     switch (toOrFrom) {
       case 'to':
@@ -351,6 +429,9 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
         break;
     }
     datepicker.close();
+    if (datepickerTo) {
+      datepickerTo.open();
+    }
   }
 
   dateFromFilter = (date: Date | null): boolean => {
@@ -359,7 +440,7 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
     }
     const dateToCheck = dayjs(date);
     const sixMonthsAgo = dayjs().subtract(6, 'month');
-    const threeYearsAgo = dayjs().subtract(48, 'month');
+    const threeYearsAgo = dayjs().subtract(36, 'month');
     return dateToCheck.isSameOrBefore(sixMonthsAgo, 'month') && dateToCheck.isSameOrAfter(threeYearsAgo, 'month');
   };
 
@@ -368,8 +449,8 @@ export class RicercaOperazioniComponent implements OnInit, OnDestroy {
       return false;
     }
     const dateToCheck = dayjs(date);
-    const sixMonthsAgo = dayjs().subtract(6, 'month');
-    const dateFrom = this.searchForm.get('dateFrom')?.value;
-    return dateToCheck.isSameOrBefore(sixMonthsAgo, 'month') && dateToCheck.isSameOrAfter(dateFrom, 'month');
+    const dateFrom = dayjs(this.searchForm.get('dateFrom')?.value);
+    const sixMonthsFrom = dateFrom ? dateFrom.add(5, 'month') : null;
+    return dateToCheck.isSameOrAfter(dateFrom, 'month') && dateToCheck.isSameOrBefore(sixMonthsFrom, 'month');
   };
 }
