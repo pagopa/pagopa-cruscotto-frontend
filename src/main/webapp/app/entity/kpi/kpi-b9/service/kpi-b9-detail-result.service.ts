@@ -23,7 +23,7 @@ export class KpiB9DetailResultService {
   private readonly resourceUrl: string;
 
   constructor() {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('api/kpi-detail-results/b9/module');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/kpi-detail-results/b9/module');
   }
 
   /**

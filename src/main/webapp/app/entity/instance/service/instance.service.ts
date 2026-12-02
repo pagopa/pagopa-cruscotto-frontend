@@ -32,7 +32,7 @@ export class InstanceService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/instances');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/instances');
 
   create(instance: NewInstance): Observable<EntityResponseType> {
     const copy = this.convertDateFromClient(instance);

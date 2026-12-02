@@ -33,7 +33,7 @@ export class JobService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/jobs/scheduler');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/jobs/scheduler');
 
   query(): Observable<EntityArrayResponseType> {
     return this.http

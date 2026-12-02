@@ -22,7 +22,7 @@ export class KpiA1RecordedTimeoutService {
   private readonly resourceUrl: string;
 
   constructor() {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('/api/kpi-a1-analytic-drilldown');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('/api/kpi-a1-analytic-drilldown');
   }
 
   /**

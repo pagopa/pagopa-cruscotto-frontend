@@ -15,7 +15,7 @@ export interface BulkLookupPageRequest {
 @Injectable({ providedIn: 'root' })
 export class BulkLookupService {
   private readonly http = inject(HttpClient);
-  private readonly resourceUrl = inject(ApplicationConfigService).getSertEndpointFor('api/bulk/lookups');
+  private readonly resourceUrl = inject(ApplicationConfigService).getPaymentsEndpoint('api/bulk/lookups');
   private readonly sessionCachePrefix = 'pagopa-cruscotto.bulk-lookups.v3';
 
   touchpoints(request?: BulkLookupPageRequest): Observable<PageLookupOption> {

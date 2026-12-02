@@ -22,7 +22,7 @@ export class KpiC1AnalyticDataService {
   private readonly resourceUrl: string;
 
   constructor() {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('api/kpi-analytic-data/c1/module');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/kpi-analytic-data/c1/module');
   }
 
   /**

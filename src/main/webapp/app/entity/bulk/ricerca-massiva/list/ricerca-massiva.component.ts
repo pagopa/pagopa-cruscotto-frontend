@@ -16,13 +16,13 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialogModule } from '@angular/material/dialog';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
-import SharedModule from '../../../shared/shared.module';
-import { ITEMS_PER_PAGE } from '../../../config/pagination.constants';
+import SharedModule from '../../../../shared/shared.module';
+import { ITEMS_PER_PAGE } from '../../../../config/pagination.constants';
 import { SearchInstanceDTO } from '../../models/bulk-search.model';
 import { BulkSearchService } from '../../services/bulk-search.service';
-import { ConfirmModalOptions } from '../../../shared/modal/confirm-modal-options.model';
-import { ConfirmModalService } from '../../../shared/modal/confirm-modal.service';
-import { ModalResult } from '../../../shared/modal/modal-results.enum';
+import { ConfirmModalOptions } from '../../../../shared/modal/confirm-modal-options.model';
+import { ConfirmModalService } from '../../../../shared/modal/confirm-modal.service';
+import { ModalResult } from '../../../../shared/modal/modal-results.enum';
 import { DatePipe } from '@angular/common';
 @Component({
   selector: 'jhi-ricerca-massiva',

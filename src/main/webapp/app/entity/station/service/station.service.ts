@@ -22,8 +22,8 @@ type EntityArrayResponseType = HttpResponse<IStation[]>;
 export class StationService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/anag-stations');
-  private readonly resourceDetailUrl = this.applicationConfigService.getEndpointFor('api/stations');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/anag-stations');
+  private readonly resourceDetailUrl = this.applicationConfigService.getPartnerEndpoint('api/stations');
 
   query(req?: any): Observable<EntityArrayResponseType> {
     const options = createRequestOption(req);

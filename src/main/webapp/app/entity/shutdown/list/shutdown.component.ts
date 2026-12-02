@@ -30,7 +30,7 @@ import { ShutdownFilter } from './shutdown.filter';
 import { ShutdownService } from 'app/entity/shutdown/service/shutdown.service';
 import { IShutdown, TypePlanned } from '../shutdown.model';
 import { MatSelectModule } from '@angular/material/select';
-import dayjs from 'dayjs';
+import dayjs from 'dayjs/esm';
 import {
   MatDatepickerToggle,
   MatDatepickerToggleIcon,

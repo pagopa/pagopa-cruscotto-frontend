@@ -14,7 +14,7 @@ export class PermissionService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/auth-permissions');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/auth-permissions');
 
   create(authPermission: NewPermission): Observable<EntityResponseType> {
     return this.http.post<IPermission>(this.resourceUrl, authPermission, { observe: 'response' });

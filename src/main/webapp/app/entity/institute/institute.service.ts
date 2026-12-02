@@ -21,8 +21,8 @@ type EntityArrayResponseType = HttpResponse<IInstitute[]>;
 export class InstituteService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/anag-institutions');
-  private readonly resourceDetailUrl = this.applicationConfigService.getEndpointFor('api/institutions');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/anag-institutions');
+  private readonly resourceDetailUrl = this.applicationConfigService.getPartnerEndpoint('api/institutions');
 
   private subject = new Subject<{ instituteId: string | null; reset: boolean; change: boolean }>();
 

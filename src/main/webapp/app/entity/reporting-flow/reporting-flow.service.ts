@@ -17,9 +17,9 @@ import {
 @Injectable({ providedIn: 'root' })
 export class ReportingFlowService {
   private readonly http = inject(HttpClient);
-  private readonly resourceUrl = inject(ApplicationConfigService).getSertEndpointFor('api/fdr/flows');
-  private readonly flowRevisionsUrl = inject(ApplicationConfigService).getSertEndpointFor('api/fdr/flow-revisions');
-  private readonly occurrencesUrl = inject(ApplicationConfigService).getSertEndpointFor('api/fdr/occurrences');
+  private readonly resourceUrl = inject(ApplicationConfigService).getPaymentsEndpoint('api/fdr/flows');
+  private readonly flowRevisionsUrl = inject(ApplicationConfigService).getPaymentsEndpoint('api/fdr/flow-revisions');
+  private readonly occurrencesUrl = inject(ApplicationConfigService).getPaymentsEndpoint('api/fdr/occurrences');
 
   search(req: {
     flowId?: string;

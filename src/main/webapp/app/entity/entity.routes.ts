@@ -46,7 +46,11 @@ const entityRoutes: Routes = [
     loadChildren: () => import('./pago-pa/taxonomy-aggregate-position/taxonomy-aggregate-position.routes'),
   },
   {
-    path: 'ricerca-operazioni',
+    path: 'search-bulk',
+    loadChildren: () => import('./bulk/ricerca-massiva/ricerca-massiva.routes'),
+  },
+  {
+    path: 'search-operations',
     loadChildren: () => import('./pago-pa/ricerca-operazioni/ricerca-operazioni.routes'),
   },
   {

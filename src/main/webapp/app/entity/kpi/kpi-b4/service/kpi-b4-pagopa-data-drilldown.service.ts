@@ -27,7 +27,7 @@ export class KpiB4PagopaDataDrilldownService {
   private readonly resourceUrl: string;
 
   constructor() {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('api/kpi-b4-pagopa-data');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/kpi-b4-pagopa-data');
   }
 
   /**

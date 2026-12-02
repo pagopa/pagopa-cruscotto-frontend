@@ -10,7 +10,7 @@ export class PasswordResetInitService {
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
   save(mail: string): Observable<any> {
-    return this.http.post(this.applicationConfigService.getEndpointFor('api/account/reset-password/init'), mail, {
+    return this.http.post(this.applicationConfigService.getPartnerEndpoint('api/account/reset-password/init'), mail, {
       observe: 'response',
       responseType: 'text',
     });

@@ -7,7 +7,7 @@ import { of, throwError } from 'rxjs';
 import { RicercaMassivaCreateComponent } from './ricerca-massiva-create.component';
 import { BulkSearchService } from '../../services/bulk-search.service';
 import { BulkLookupService } from '../../services/bulk-lookup.service';
-import dayjs from '../../../config/dayjs';
+import dayjs from '../../../../config/dayjs';
 
 describe('RicercaMassivaCreateComponent', () => {
   let fixture: ComponentFixture<RicercaMassivaCreateComponent>;

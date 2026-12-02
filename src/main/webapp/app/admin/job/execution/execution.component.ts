@@ -18,7 +18,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
 import { ExecutionFilter } from './execution.filter';
 import { MatSelectModule } from '@angular/material/select';
-import dayjs from 'dayjs';
+import dayjs from 'dayjs/esm';
 import { IJobExecution } from '../job.model';
 import { JobService } from '../job.service';
 import FormatDatePipe from '../../../shared/date/format-date.pipe';

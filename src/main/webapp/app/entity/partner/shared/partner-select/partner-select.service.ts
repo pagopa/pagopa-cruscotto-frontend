@@ -9,7 +9,7 @@ type EntityArrayResponseType = HttpResponse<IPartnerIdentification[]>;
 export class PartnerSelectService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/partners');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/partners');
   query(req?: any): Observable<EntityArrayResponseType> {
     const options = createRequestOption(req);
     return this.http.get<IPartnerIdentification[]>(this.resourceUrl, { params: options, observe: 'response' }).pipe(

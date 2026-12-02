@@ -4,27 +4,28 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class ApplicationConfigService {
-  private readonly apiUrlKey = 'jhi-serverApiUrl';
-  private endpointPrefix = '';
+  private partnersEndpointPrefix = '';
+  private paymentsEndpointPrefix = '';
+  private ingestorEndpointPrefix = '';
 
   setEndpointPrefix(endpointPrefix: string): void {
-    this.endpointPrefix = endpointPrefix.replace(/\/+$/, '');
-    localStorage.setItem(this.apiUrlKey, this.endpointPrefix);
+    this.partnersEndpointPrefix = endpointPrefix.replace(/\/+$/, '');
+    this.paymentsEndpointPrefix = endpointPrefix.replace(/\/cruscotto\/v1\/?$/, '/cruscotto-sert/v1');
+    this.ingestorEndpointPrefix = endpointPrefix.replace(/\/cruscotto\/v1\/?$/, '/cruscotto-ingestor/v1');
   }
 
-  getEndpointFor(api: string, microservice?: string): string {
+  getPartnerEndpoint(api: string) {
     const normalizedApi = api.replace(/^\/+/, '');
-    if (microservice) {
-      return this.endpointPrefix
-        ? `${this.endpointPrefix}/services/${microservice}/${normalizedApi}`
-        : `/services/${microservice}/${normalizedApi}`;
-    }
-    return this.endpointPrefix ? `${this.endpointPrefix}/${normalizedApi}` : `/${normalizedApi}`;
+    return `${this.partnersEndpointPrefix}/${normalizedApi}`;
   }
 
-  getSertEndpointFor(api: string): string {
+  getPaymentsEndpoint(api: string): string {
     const normalizedApi = api.replace(/^\/+/, '');
-    const sertPrefix = this.endpointPrefix.replace(/\/cruscotto\/v1\/?$/, '/cruscotto-sert/v1');
-    return sertPrefix ? `${sertPrefix}/${normalizedApi}` : `/${normalizedApi}`;
+    return `${this.paymentsEndpointPrefix}/${normalizedApi}`;
+  }
+
+  getIngestorEndpoint(api: string): string {
+    const normalizedApi = api.replace(/^\/+/, '');
+    return `${this.ingestorEndpointPrefix}/${normalizedApi}`;
   }
 }

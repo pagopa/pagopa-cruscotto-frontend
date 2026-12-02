@@ -263,7 +263,7 @@ export default class HeaderComponent implements OnInit, OnDestroy {
   ricercaOperazioniMenuItem?: MenuItem;
   ricercaMassivaMenuItem: MenuItem = {
     label: 'global.menu.registry.ricercaMassiva',
-    route: '/bulk/ricerca-massiva',
+    route: '/entity/search-bulk',
     xSmall: true,
     small: true,
     medium: true,

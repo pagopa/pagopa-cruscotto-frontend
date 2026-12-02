@@ -16,7 +16,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
-import SharedModule from '../../../shared/shared.module';
+import SharedModule from '../../../../shared/shared.module';
 import { BulkLookupSelectComponent } from '../../shared/bulk-lookup-select/bulk-lookup-select.component';
 import {
   PaymentOutcome,

@@ -5,6 +5,7 @@ import SharedModule from '../../shared/shared.module';
 import packageJson from '../../../../../../package.json';
 import { ProfileService } from '../profiles/profile.service';
 import { InfoResponse } from '../profiles/profile-info.model';
+import { ApplicationConfigService } from 'app/core/config/application-config.service';
 
 @Component({
   standalone: true,
@@ -18,26 +19,22 @@ export default class FooterComponent {
   public beVersion: string | null = null;
   public sertVersion: string = 'undefined';
   public ingestorVersion: string = 'undefined';
-  private readonly defaultApimRoot = 'https://api.dev.platform.pagopa.it/smo';
 
+  private readonly applicationConfigService = inject(ApplicationConfigService);
   private readonly http = inject(HttpClient);
 
   constructor() {
-    const beInfoUrl = this.buildServiceInfoUrl('cruscotto');
-    const sertInfoUrl = this.buildServiceInfoUrl('cruscotto-sert');
-    const ingestorInfoUrl = this.buildServiceInfoUrl('cruscotto-ingestor');
-
-    const beVersion$ = this.http.get<InfoResponse>(beInfoUrl).pipe(
+    const beVersion$ = this.http.get<InfoResponse>(this.applicationConfigService.getPartnerEndpoint('management/info')).pipe(
       map(response => response.build?.version ?? 'undefined'),
       catchError(() => of('undefined')),
     );
 
-    const sertVersion$ = this.http.get<InfoResponse>(sertInfoUrl).pipe(
+    const sertVersion$ = this.http.get<InfoResponse>(this.applicationConfigService.getPaymentsEndpoint('management/info')).pipe(
       map(response => response.build?.version ?? 'undefined'),
       catchError(() => of('undefined')),
     );
 
-    const ingestorVersion$ = this.http.get<InfoResponse>(ingestorInfoUrl).pipe(
+    const ingestorVersion$ = this.http.get<InfoResponse>(this.applicationConfigService.getIngestorEndpoint('management/info')).pipe(
       map(response => response.build?.version ?? 'undefined'),
       catchError(() => of('undefined')),
     );
@@ -49,12 +46,5 @@ export default class FooterComponent {
         this.ingestorVersion = ingestorVersion;
       },
     );
-  }
-
-  private buildServiceInfoUrl(serviceName: 'cruscotto' | 'cruscotto-sert' | 'cruscotto-ingestor'): string {
-    const serviceBaseUrl = SERVER_API_URL
-      ? SERVER_API_URL.replace(/\/cruscotto\/v1\/?$/, `/${serviceName}/v1`).replace(/\/$/, '')
-      : `${this.defaultApimRoot}/${serviceName}/v1`;
-    return `${serviceBaseUrl}/management/info`;
   }
 }

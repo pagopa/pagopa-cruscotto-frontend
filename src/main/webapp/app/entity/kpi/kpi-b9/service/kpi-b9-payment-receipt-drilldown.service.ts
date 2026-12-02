@@ -21,9 +21,9 @@ export interface B9DrilldownRow {
 @Injectable({ providedIn: 'root' })
 export class KpiB9PaymentReceiptDrilldownService {
   private http = inject(HttpClient);
-  private app  = inject(ApplicationConfigService);
+  private app = inject(ApplicationConfigService);
 
-  private resourceUrl = this.app.getEndpointFor('/api/kpi-b9/drilldown/instance');
+  private resourceUrl = this.app.getPartnerEndpoint('/api/kpi-b9/drilldown/instance');
 
   find(instanceId: number, stationId: number, evaluationDate: Dayjs) {
     const url = `${this.resourceUrl}/${instanceId}/station/${stationId}`;
@@ -33,11 +33,11 @@ export class KpiB9PaymentReceiptDrilldownService {
       map(rows =>
         (rows ?? []).map(r => ({
           startTime: r.startTime ? dayjs(r.startTime, DATE_TIME_FORMAT_ISO) : null,
-          endTime:  r.endTime  ? dayjs(r.endTime,  DATE_TIME_FORMAT_ISO) : null,
-          totRes:   r.totRes ?? null,
-          resKo:    r.resKo ?? null,
-        }))
-      )
+          endTime: r.endTime ? dayjs(r.endTime, DATE_TIME_FORMAT_ISO) : null,
+          totRes: r.totRes ?? null,
+          resKo: r.resKo ?? null,
+        })),
+      ),
     );
   }
 }

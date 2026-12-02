@@ -124,7 +124,7 @@
         <button
           mat-menu-item
           class="header-nav-menu-item"
-          [routerLink]="ricercaOperazioniItem.route"
+          routerLink="/entity/search-operations"
           [routerLinkActive]="['active']"
           *jhiHasAnyAuthorityMenu="[ricercaOperazioniItem]"
         >
@@ -136,7 +136,7 @@
         <button
           mat-menu-item
           class="header-nav-menu-item"
-          [routerLink]="ricercaMassivaItem.route"
+          routerLink="/entity/search-bulk"
           [routerLinkActive]="['active']"
           *jhiHasAnyAuthorityMenu="[ricercaMassivaItem]"
         >

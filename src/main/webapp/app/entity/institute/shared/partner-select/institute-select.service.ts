@@ -11,7 +11,7 @@ type EntityArrayResponseType = HttpResponse<IInstituteIdentification[]>;
 export class InstituteSelectService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/institutions');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/institutions');
 
   query(req?: any): Observable<EntityArrayResponseType> {
     const options = createRequestOption(req);
