@@ -351,6 +351,17 @@ mat-form-field.custom-form-select.mat-form-field-disabled .mat-mdc-text-field-wr
   }
 }
 
+.mat-mdc-no-data-row {
+  text-align: center;
+  height: 180px;
+
+  mat-icon {
+    height: 36px !important;
+    width: 36px !important;
+    padding-bottom: 8px;
+  }
+}
+
 .full-width-table {
   table-layout: fixed;
   width: 100%;

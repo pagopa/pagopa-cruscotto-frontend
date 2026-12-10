@@ -1,70 +1,74 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import {
-  IReportingFlowOccurrenceSearchResponse,
-  IReportingFlowRevisionDetail,
-  IReportingFlowRevisionPaymentsResponse,
-  IReportingFlowSearchResponse,
-  ReportingFlowOccurrenceByIurRequest,
-  ReportingFlowOccurrenceByIuvRequest,
-  ReportingFlowRevisionPaymentSearchOptions,
-  ReportingFlowSearchOptions,
-  ReportingFlowSearchRequest,
+  GetOtherRevisionsResponse,
+  IFlowRevisionDetailDTO,
+  IFlowRevisionNavigationDTO,
+  IFlowRevisionPaymentRequest,
+  IFlowRevisionSummaryDTO,
+  IReportedPaymentRowDTO,
+  ISearchFlowsRequest,
+  ISearchPaymentsRequest,
 } from './reporting-flow.model';
 
 @Injectable({ providedIn: 'root' })
 export class ReportingFlowService {
   private readonly http = inject(HttpClient);
-  private readonly resourceUrl = inject(ApplicationConfigService).getPaymentsEndpoint('api/fdr/flows');
-  private readonly flowRevisionsUrl = inject(ApplicationConfigService).getPaymentsEndpoint('api/fdr/flow-revisions');
-  private readonly occurrencesUrl = inject(ApplicationConfigService).getPaymentsEndpoint('api/fdr/occurrences');
 
-  searchFlows(req: ReportingFlowSearchRequest): Observable<IReportingFlowSearchResponse> {
-    const params = this.toSearchParams(req).set('flowId', req.flowId);
-    return this.http.get<IReportingFlowSearchResponse>(this.resourceUrl, { params });
+  //GET /fdr/flows
+  searchFlows(req: ISearchFlowsRequest): Observable<HttpResponse<IFlowRevisionSummaryDTO[]>> {
+    let params = this.toSearchParams(req);
+    if (req.flowId) params = params.set('flowId', req.flowId);
+    if (req.iuv) params = params.set('iuv', req.iuv);
+    if (req.iur) params = params.set('iur', req.iur);
+    return this.http.get<IFlowRevisionSummaryDTO[]>('api/fdr/flows', { params, observe: 'response' });
   }
 
-  searchOccurrencesByIuv(req: ReportingFlowOccurrenceByIuvRequest): Observable<IReportingFlowOccurrenceSearchResponse> {
-    const params = this.toSearchParams(req).set('iuv', req.iuv);
-    return this.http.get<IReportingFlowOccurrenceSearchResponse>(`${this.occurrencesUrl}/by-iuv`, { params });
+  //GET /fdr/payments
+  searchPayments(req: ISearchPaymentsRequest): Observable<HttpResponse<IReportedPaymentRowDTO[]>> {
+    let params = this.toSearchParams(req);
+    if (req.iuv) params = params.set('iuv', req.iuv);
+    if (req.iur) params = params.set('iur', req.iur);
+    return this.http.get<IReportedPaymentRowDTO[]>('api/fdr/payments', { params, observe: 'response' });
   }
 
-  searchOccurrencesByIur(req: ReportingFlowOccurrenceByIurRequest): Observable<IReportingFlowOccurrenceSearchResponse> {
-    const params = this.toSearchParams(req).set('iur', req.iur);
-    return this.http.get<IReportingFlowOccurrenceSearchResponse>(`${this.occurrencesUrl}/by-iur`, { params });
-  }
-
-  private toSearchParams(req: ReportingFlowSearchOptions): HttpParams {
+  private toSearchParams(req: ISearchFlowsRequest | ISearchPaymentsRequest): HttpParams {
     let params = new HttpParams();
     if (req.businessDayFrom) params = params.set('businessDayFrom', req.businessDayFrom);
     if (req.businessDayTo) params = params.set('businessDayTo', req.businessDayTo);
     if (req.page != null) params = params.set('page', req.page);
     if (req.size != null) params = params.set('size', req.size);
-    if (req.sort) params = params.set('sort', req.sort);
+    if (req.sort) params = params.set('sort', req.sort[0]);
     return params;
   }
 
-  getRevision(revisionId: string): Observable<IReportingFlowRevisionDetail> {
-    return this.http.get<IReportingFlowRevisionDetail>(`${this.flowRevisionsUrl}/${encodeURIComponent(revisionId)}`);
+  //GET /fdr/flow-revisions/{revisionId}
+  getRevision(revisionId: string): Observable<IFlowRevisionDetailDTO> {
+    return this.http.get<IFlowRevisionDetailDTO>(`api/fdr/flow-revisions/${encodeURIComponent(revisionId)}`);
   }
 
-  searchRevisionPayments(
-    revisionId: string,
-    req: ReportingFlowRevisionPaymentSearchOptions = {},
-  ): Observable<IReportingFlowRevisionPaymentsResponse> {
+  //GET /fdr/flow-revisions/{revisionId}/payments
+  getRevisionPayments(req: IFlowRevisionPaymentRequest): Observable<HttpResponse<IReportedPaymentRowDTO[]>> {
     let params = new HttpParams();
-
-    if (req.iuv) params = params.set('iuv', req.iuv);
-    if (req.iur) params = params.set('iur', req.iur);
-    if (req.amount != null) params = params.set('amount', req.amount);
     if (req.page != null) params = params.set('page', req.page);
     if (req.size != null) params = params.set('size', req.size);
-    if (req.sort) params = params.set('sort', req.sort);
-
-    return this.http.get<IReportingFlowRevisionPaymentsResponse>(`${this.flowRevisionsUrl}/${encodeURIComponent(revisionId)}/payments`, {
+    if (req.sort) params = params.set('sort', req.sort[0]);
+    return this.http.get<IReportedPaymentRowDTO[]>(`api/fdr/flow-revisions/${encodeURIComponent(req.revisionId)}/payments`, {
       params,
+      observe: 'response',
+    });
+  }
+
+  //GET /fdr/flows/{flowId}/revisions
+  getAllRevisions(flowId: string): Observable<GetOtherRevisionsResponse> {
+    return this.http.get<GetOtherRevisionsResponse>(`api/fdr/flows/${encodeURIComponent(flowId)}/revisions`);
+  }
+
+  //GET /fdr/flow-revisions/{revisionId}/export
+  exportRevisionPayments(revisionId: string): Observable<Blob> {
+    return this.http.get(`api/fdr/flow-revisions/${encodeURIComponent(revisionId)}/export`, {
+      responseType: 'blob',
     });
   }
 }

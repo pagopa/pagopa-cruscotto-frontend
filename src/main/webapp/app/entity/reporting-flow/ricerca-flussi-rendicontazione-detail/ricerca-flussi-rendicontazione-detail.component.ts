@@ -1,5 +1,5 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, input } from '@angular/core';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { Component, inject, input, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -8,15 +8,17 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
-import { IReportingFlowRevisionDetail } from '../reporting-flow.model';
+import { IFlowRevisionDetailDTO, IFlowRevisionNavigationDTO, IReportedPaymentRowDTO } from '../reporting-flow.model';
 import { ResolveFn, Router } from '@angular/router';
 import { ReportingFlowService } from '../reporting-flow.service';
 import { catchError, EMPTY } from 'rxjs';
+import { TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
 
 @Component({
   selector: 'jhi-ricerca-flussi-rendicontazione-detail',
@@ -33,28 +35,112 @@ import { catchError, EMPTY } from 'rxjs';
     MatTableModule,
     MatTabsModule,
     MatTooltipModule,
+    MatSelectModule,
     TranslateModule,
     DatePipe,
+    DecimalPipe,
     CurrencyPipe,
   ],
   templateUrl: './ricerca-flussi-rendicontazione-detail.component.html',
   styleUrl: './ricerca-flussi-rendicontazione-detail.component.scss',
 })
-export class RicercaFlussiRendicontazioneDetailComponent {
-  flow = input.required<IReportingFlowRevisionDetail>();
-  dataSource = [];
-  displayedColumns = ['iuv', 'iur', 'idTransfer'];
-  tableState = {
-    page: 0,
-    pageSize: 10,
-    resultsLength: 0,
-    isLoadingResults: false,
-  };
+export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
+  flow = input.required<IFlowRevisionDetailDTO>();
+  dataSource: IReportedPaymentRowDTO[] = [];
+  displayedColumns = [
+    'iuv',
+    'iur',
+    'amount',
+    'paymentOutcomeDate',
+    'flowDateTime',
+    'pspId',
+    'pspIntermediaryId',
+    'creditorInstitutionId',
+    'dateInserted',
+  ];
+  page = 0;
+  pageSize = 10;
+  resultsLength = 0;
+  isLoadingResults = false;
+  isLoadingRevisions = false;
+  revisions: IFlowRevisionNavigationDTO[] = [];
 
-  getPayments(page: PageEvent) {}
+  private readonly reportingFlowService = inject(ReportingFlowService);
+  private readonly router = inject(Router);
+
+  ngOnInit(): void {
+    this.getPayments({ pageIndex: 0, pageSize: 10, length: 0 });
+    this.getRevisions();
+  }
+
+  getPayments(page: PageEvent) {
+    this.isLoadingResults = true;
+    this.reportingFlowService
+      .getRevisionPayments({ revisionId: this.flow().revisionId!, page: page.pageIndex, size: page.pageSize })
+      .subscribe({
+        next: response => {
+          this.dataSource = response.body ?? [];
+          this.resultsLength = Number(response.headers.get(TOTAL_COUNT_RESPONSE_HEADER)) || 0;
+          this.isLoadingResults = false;
+        },
+      });
+  }
+
+  getRevisions(): void {
+    const revisionId = this.flow().revisionId;
+    if (!revisionId) {
+      console.error('Cannot load revisions: the current flow has no revision ID.');
+      return;
+    }
+
+    this.isLoadingRevisions = true;
+    this.reportingFlowService.getAllRevisions(this.flow().flowId!).subscribe({
+      next: data => {
+        this.revisions = data.revisions;
+        this.isLoadingRevisions = false;
+      },
+      error: error => {
+        this.isLoadingRevisions = false;
+        console.error(error);
+      },
+    });
+  }
+
+  switchRevision(revisionId: string): void {
+    if (revisionId && revisionId !== this.flow().revisionId) {
+      void this.router.navigate(['/entity/reporting-flow', revisionId]);
+      this.getPayments({ pageIndex: 0, pageSize: 10, length: 0 });
+    }
+  }
+
+  exportRevisionPayments(): void {
+    const revisionId = this.flow().revisionId;
+    if (!revisionId) {
+      console.error('Cannot export payments: the flow has no revision ID.');
+      return;
+    }
+
+    this.reportingFlowService.exportRevisionPayments(revisionId).subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `reporting-flow-${revisionId}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      },
+      error: error => console.error(error),
+    });
+  }
+
+  previousState(): void {
+    window.history.back();
+  }
 }
 
-export const flowResolver: ResolveFn<IReportingFlowRevisionDetail> = route => {
+export const flowResolver: ResolveFn<IFlowRevisionDetailDTO> = route => {
   const service = inject(ReportingFlowService);
   const router = inject(Router);
   const id = route.paramMap.get('id')!;

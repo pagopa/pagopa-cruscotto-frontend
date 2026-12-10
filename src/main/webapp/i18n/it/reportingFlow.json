@@ -3,7 +3,7 @@
     "reportingFlow": {
       "title": "Flussi di rendicontazione",
       "flowTab": "Flows",
-      "iurTab": "IUR",
+      "iurTab": "IUV",
       "filter": {
         "flowId": "ID flusso",
         "dateRange": "Data",
@@ -11,30 +11,32 @@
         "iuv": "IUV",
         "iur": "IUR"
       },
-      "result": {
-        "flowId": "ID flusso",
-        "iuv": "IUV",
-        "iur": "IUR",
-        "insertedTimestamp": "Data di inserimento",
-        "revisionOrdinal": "Revisione",
-        "pspIntermediaryId": "ID intermediario PSP",
-        "paymentCount": "Numero pagamenti",
-        "paidAmount": "Importo pagato"
-      },
-      "detail": {
-        "title": "Dettaglio flusso di rendicontazione",
-        "flowId": "ID flusso",
-        "psp": "PSP",
-        "insertedTimestamp": "Data di inserimento",
-        "flowDateTime": "Data flusso",
-        "settlementDate": "Data di regolamento",
-        "paymentCount": "Numero pagamenti",
-        "paidAmount": "Importo pagato",
-        "pspIntermediaryId": "PSP intermediario",
-        "creditorInstitutionId": "ID Dominio",
-        "reason": "Causale",
-        "revisionId": "ID unico revisione"
-      }
+      "flowId": "ID flusso",
+      "iuv": "IUV",
+      "iur": "IUR",
+      "insertedTimestamp": "Data di inserimento",
+      "revisionOrdinal": "Revisione",
+      "pspIntermediaryId": "ID intermediario PSP",
+      "paymentsCount": "Numero pagamenti",
+      "paidAmount": "Importo pagato",
+      "recordId": "ID tecnico riga",
+      "revisionId": "ID revisione",
+      "revisionNumber": "Numero revisione",
+      "amount": "Importo",
+      "outcomeCode": "Codice esito",
+      "paymentOutcomeDate": "Data esito pagamento",
+      "idsp": "IDSP",
+      "flowDateTime": "Data e ora flusso",
+      "pspId": "ID PSP",
+      "creditorInstitutionId": "ID ente creditore",
+      "dateInserted": "Data inserimento",
+      "noResult": "Nessun'altra revisione trovata",
+      "detailTitle": "Dettaglio flusso di rendicontazione",
+      "export": "Esporta",
+      "psp": "PSP",
+      "settlementDate": "Data di regolamento",
+      "reason": "Causale",
+      "revision": "Revisione"
     }
   }
 }

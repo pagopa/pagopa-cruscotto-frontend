@@ -1,116 +1,82 @@
-export interface IReportingFlow {
-  revisionId?: string;
+//GET /fdr/flows
+export interface ISearchFlowsRequest {
   flowId?: string;
-  sourceUniqueId?: string;
-  insertedTimestamp?: string;
-  arrivalDate?: string;
-  revisionOrdinal?: number;
-  totalRevisions?: number;
-  isLatestRevision?: boolean;
-  flowDateTime?: string;
-  settlementDate?: string;
-  pspId?: string;
-  pspIntermediaryId?: string;
-  paymentCount?: number;
-  paidAmount?: number;
-  dataArea?: 'ONLINE' | 'HISTORICAL' | 'ALL';
+  iur?: string;
+  iuv?: string;
   creditorInstitutionId?: string;
-  dateInserted?: string;
+  businessDayFrom?: string; // date
+  businessDayTo?: string; // date
+  page?: number;
+  size?: number;
+  sort?: string[];
 }
 
-export interface IReportingFlowRevisionDetail {
-  revisionId?: string;
+export interface IFlowRevisionSummaryDTO {
+  revisionId?: string; // UUID
   flowId?: string;
-  insertedTimestamp?: string;
-  flowDateTime?: string;
-  settlementDate?: string;
+  insertedTimestamp?: string; // date-time
+  flowDateTime?: string; // date-time
+  settlementDate?: string; // date-time
   pspId?: string;
   pspIntermediaryId?: string;
   paidAmount?: number;
   creditorInstitutionId?: string;
-  dateInserted?: string;
-  paymentsCount?: number;
-  revisionNumber?: number;
-  totalFlowRevisions?: number;
+  dateInserted?: string; // date
+  paymentsCount?: number; // int32
+  revisionNumber?: number; // int32
+  totalFlowRevisions?: number; // int32
+}
+
+//GET /fdr/payments
+export interface ISearchPaymentsRequest {
+  iuv?: string;
+  iur?: string;
+  creditorInstitutionId?: string;
+  businessDayFrom?: string; // date
+  businessDayTo?: string; // date
+  page?: number;
+  size?: number;
+  sort?: string[];
+}
+
+//GET /fdr/flows/{flowId}/revisions - elenco degli UUID reali (`UNIQUE_ID`) delle revisioni dello stesso ID_FLUSSO
+export interface GetOtherRevisionsResponse {
+  flowId?: string;
+  totalFlowRevisions: number;
+  revisions: IFlowRevisionNavigationDTO[];
+}
+
+export interface IFlowRevisionNavigationDTO {
+  revisionId: string;
+  revisionNumber: number;
+  insertedTimestamp: string;
+}
+
+//GET /fdr/flow-revisions/{revisionId}
+export interface IFlowRevisionDetailDTO extends IFlowRevisionSummaryDTO {
+  /** CAUSALE, limitata dal writer a 30 code point Unicode. */
   reason?: string;
+  /** Rappresentazione testuale ALL_DATES. */
   allDates?: string;
-
-  //TODO check presence
-  pspName?: string;
-  pspIntermediaryName?: string;
 }
 
-export interface IReportingFlowRevisionPayment {
-  recordId?: number;
+//GET /fdr/flow-revisions/{revisionId}/payments
+export interface IFlowRevisionPaymentRequest {
+  revisionId: string;
+  page?: number;
+  size?: number;
+  sort?: string[];
+}
+
+export interface IReportedPaymentRowDTO {
+  recordId?: number /** ID tecnico int64 della riga, non IUV/IUR. */;
   revisionId?: string;
   flowId?: string;
   iuv?: string;
-  iur?: string | null;
-  amount?: number;
-  outcomeCode?: number | null;
-  idsp?: number | null;
-  flowDateTime?: string | null;
-  pspId?: string | null;
-  pspIntermediaryId?: string | null;
-  insertedTimestamp?: string;
-  creditorInstitutionId?: string | null;
-  dateInserted?: string;
-  paymentOutcomeDate?: string | null;
-}
-
-export interface IReportingFlowPageMetadata {
-  page?: number;
-  size?: number;
-  totalElements?: number;
-  totalPages?: number;
-}
-
-export interface IReportingFlowRevisionPaymentsResponse {
-  revision: IReportingFlowRevisionDetail;
-  items: IReportingFlowRevisionPayment[];
-  page: IReportingFlowPageMetadata;
-}
-
-export interface ReportingFlowRevisionPaymentSearchOptions {
-  iuv?: string;
   iur?: string;
   amount?: number;
-  page?: number;
-  size?: number;
-  sort?: string;
-}
-
-export interface ReportingFlowSearchOptions {
-  paTransfer?: string;
-  businessDayFrom?: string;
-  businessDayTo?: string;
-  page?: number;
-  size?: number;
-  sort?: string; //TODO flowSort on openapi 0.7
-}
-
-export interface ReportingFlowSearchRequest extends ReportingFlowSearchOptions {
-  flowId: string;
-}
-
-export interface ReportingFlowOccurrenceByIuvRequest extends ReportingFlowSearchOptions {
-  iuv: string;
-}
-
-export interface ReportingFlowOccurrenceByIurRequest extends ReportingFlowSearchOptions {
-  iur: string;
-}
-
-export interface IReportedPaymentRow {
-  recordId?: string;
-  revisionId?: string;
-  flowId?: string;
-  sourceUniqueId?: string;
-  iuv?: string;
-  iur?: string;
-  amount?: number;
-  outcomeCode?: string;
-  singlePaymentOutcomeTimestamp?: string;
+  outcomeCode?: number;
+  paymentOutcomeDate?: string;
   idsp?: number;
   flowDateTime?: string;
   pspId?: string;
@@ -120,15 +86,22 @@ export interface IReportedPaymentRow {
   dateInserted?: string;
 }
 
-export interface IReportingFlowOccurrence {
-  occurrenceId?: string;
-  searchedBy?: 'IUV' | 'IUV_AND_FLOW_ID' | 'IUV_AND_CREDITOR_INSTITUTION' | 'IUR';
-  searchedValue?: string;
-  flow?: IReportingFlow;
-  reportedPayment?: IReportedPaymentRow;
-  revisionNumber?: number;
-  totalFlowRevisions?: number;
-}
-
-export type IReportingFlowSearchResponse = IReportingFlow[];
-export type IReportingFlowOccurrenceSearchResponse = IReportingFlowOccurrence[];
+/**
+ * Esiti documentati:
+ * GET /fdr/flows: 200 FlowRevisionSummaryDTO[] + X-Total-Count;
+ *   400 query non valida (anche nessuno/piu' identificativi); 500 errore server.
+ * GET /fdr/payments: 200 ReportedPaymentRowDTO[] + X-Total-Count;
+ *   400 query non valida; 500 errore server.
+ * GET /fdr/flow-revisions/{revisionId}: 200 FlowRevisionDetailDTO;
+ *   400 UUID non valido; 404 assente/non consultabile; 500 errore server.
+ * GET /fdr/flow-revisions/{revisionId}/payments:
+ *   200 ReportedPaymentRowDTO[] + X-Total-Count;
+ *   400 query non valida; 404 revisione assente/non consultabile; 500 errore server.
+ * GET /fdr/flow-revisions/{revisionId}/export: 200 CSV binario (Blob);
+ *   400 richiesta non valida; 404 assente/non consultabile; 500 errore server.
+ * GET /fdr/flows/{flowId}/revisions: 200 FlowRevisionNavigationDTO;
+ *   400 flowId non valido; 404 flusso non trovato.
+ * Le risposte 4XX/5XX generiche sono dichiarate come ProblemDetailWithCause
+ * per i primi cinque endpoint; per la navigazione non e' definito un body errore.
+ * Nessun header di filename e' garantito dal contratto export.
+ */

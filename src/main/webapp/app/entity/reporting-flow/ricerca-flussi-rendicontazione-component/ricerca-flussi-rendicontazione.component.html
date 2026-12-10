@@ -19,24 +19,31 @@
           <input matInput formControlName="flowId" />
         </mat-form-field>
         <mat-form-field class="col-md-4">
-          <mat-label jhiTranslate="pagopaCruscottoApp.reportingFlow.filter.dateRange">Data</mat-label>
-          <mat-date-range-input [formGroup]="searchForm" [rangePicker]="dp">
-            <input matStartDate formControlName="businessDayFrom" />
-            <input matEndDate formControlName="businessDayTo" />
-          </mat-date-range-input>
-          <mat-date-range-picker #dp></mat-date-range-picker>
-        </mat-form-field>
-        <mat-form-field class="col-md-4">
-          <mat-label jhiTranslate="pagopaCruscottoApp.reportingFlow.filter.paTransfer">PA transfer</mat-label>
-          <input matInput formControlName="paTransfer" />
-        </mat-form-field>
-        <mat-form-field class="col-md-4">
           <mat-label jhiTranslate="pagopaCruscottoApp.reportingFlow.filter.iuv">IUV</mat-label>
           <input matInput formControlName="iuv" />
         </mat-form-field>
         <mat-form-field class="col-md-4">
           <mat-label jhiTranslate="pagopaCruscottoApp.reportingFlow.filter.iur">IUR</mat-label>
           <input matInput formControlName="iur" />
+        </mat-form-field>
+        <mat-form-field class="col-md-4">
+          <mat-label jhiTranslate="pagopaCruscottoApp.reportingFlow.filter.dateRange">Data</mat-label>
+          <mat-date-range-input [formGroup]="searchForm" [rangePicker]="dp">
+            <input matStartDate formControlName="businessDayFrom" />
+            <input matEndDate formControlName="businessDayTo" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="dp"></mat-datepicker-toggle>
+          <mat-date-range-picker #dp></mat-date-range-picker>
+        </mat-form-field>
+        @if (
+          searchForm.controls.businessDayFrom.hasError('matStartDateInvalid') ||
+          searchForm.controls.businessDayTo.hasError('matEndDateInvalid')
+        ) {
+          <mat-error jhiTranslate="entity.error.invalidDateRange">Invalid date range</mat-error>
+        }
+        <mat-form-field class="col-md-4">
+          <mat-label jhiTranslate="pagopaCruscottoApp.reportingFlow.filter.paTransfer">PA transfer</mat-label>
+          <input matInput formControlName="creditorInstitutionId" />
         </mat-form-field>
       </div>
       <div class="d-flex justify-content-end">
@@ -73,50 +80,55 @@
 </mat-card>
 
 <ng-template #fdrTable>
-  <table
-    mat-table
-    [dataSource]="fdrTableState.dataSource"
-    class="w-100"
-    matSort
-    matSortDisableClear
-    (matSortChange)="sortFdrTable($event)"
-    [hidden]="fdrTableState.isLoadingResults && fdrTableState.resultsLength > 0"
-  >
+  @if (fdrTableState.resultsLength > fdrTableState.pageSize) {
+    <mat-paginator
+      [pageSize]="fdrTableState.pageSize"
+      [hidePageSize]="true"
+      [pageIndex]="fdrTableState.page"
+      [disabled]="fdrTableState.isLoadingResults"
+      [length]="fdrTableState.resultsLength"
+      (page)="changeFdrPage($event)"
+      showFirstLastButtons
+      aria-label="Select page"
+    >
+    </mat-paginator>
+  }
+  <table mat-table [dataSource]="fdrTableState.dataSource" class="w-100" matSort matSortDisableClear (matSortChange)="sortFdrTable($event)">
     <ng-container matColumnDef="flowId">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="flowId">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.flowId' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.flowId' | translate }}
       </th>
       <td mat-cell *matCellDef="let row">{{ row.flowId }}</td>
     </ng-container>
     <ng-container matColumnDef="insertedTimestamp">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="insertedTimestamp">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.insertedTimestamp' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.insertedTimestamp' | translate }}
       </th>
       <td mat-cell *matCellDef="let row">{{ row.insertedTimestamp | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
     </ng-container>
-    <ng-container matColumnDef="revisionOrdinal">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header="revisionOrdinal">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.revisionOrdinal' | translate }}
+    <ng-container matColumnDef="revisionNumber">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="revisionNumber">
+        {{ 'pagopaCruscottoApp.reportingFlow.revisionNumber' | translate }}
       </th>
-      <td mat-cell *matCellDef="let row">{{ row.revisionOrdinal / row.totalRevisions }}</td>
+      <td mat-cell *matCellDef="let row">{{ row.revisionNumber }} / {{ row.totalFlowRevisions }}</td>
     </ng-container>
     <ng-container matColumnDef="pspIntermediaryId">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="pspIntermediaryId">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.pspIntermediaryId' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.pspIntermediaryId' | translate }}
       </th>
       <td mat-cell *matCellDef="let row">{{ row.pspIntermediaryId }}</td>
     </ng-container>
-    <ng-container matColumnDef="paymentCount">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header="paymentCount">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.paymentCount' | translate }}
+    <ng-container matColumnDef="paymentsCount">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="paymentsCount">
+        {{ 'pagopaCruscottoApp.reportingFlow.paymentsCount' | translate }}
       </th>
-      <td mat-cell *matCellDef="let row">{{ row.paymentCount }}</td>
+      <td mat-cell *matCellDef="let row">{{ row.paymentsCount }}</td>
     </ng-container>
     <ng-container matColumnDef="paidAmount">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="paidAmount">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.paidAmount' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.paidAmount' | translate }}
       </th>
-      <td mat-cell *matCellDef="let row">{{ row.paidAmount }}</td>
+      <td mat-cell *matCellDef="let row">{{ row.paidAmount | currency: 'EUR' : true : '1.2-2' }}</td>
     </ng-container>
     <ng-container matColumnDef="action">
       <th mat-header-cell *matHeaderCellDef></th>
@@ -136,97 +148,87 @@
     <tr mat-header-row *matHeaderRowDef="fdrTableState.displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: fdrTableState.displayedColumns"></tr>
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell font-weight-bold" colspan="10">
+      <td class="mat-cell" colspan="6">
         @if (fdrTableState.isLoadingResults) {
-          <div><span class="spinner-border spinner-border-sm text-primary p-1"></span>Loading...</div>
+          <span class="spinner-border spinner-border-sm text-primary p-1"></span>Loading...
         } @else if (fdrTableState.resultsLength === 0) {
-          <div class="no-data-row">
-            <mat-icon svgIcon="no-data"></mat-icon>
-            <span>{{ 'entity.list.noResult' | translate }}</span>
-          </div>
+          <mat-icon svgIcon="no-data"></mat-icon>
+          <span>{{ 'entity.list.noResult' | translate }}</span>
         }
       </td>
     </tr>
-    @if (fdrTableState.resultsLength > 0) {
-      <mat-paginator
-        [pageSize]="fdrTableState.pageSize"
-        [hidePageSize]="true"
-        [pageIndex]="fdrTableState.page"
-        [disabled]="fdrTableState.isLoadingResults"
-        [length]="fdrTableState.resultsLength"
-        (page)="changeFdrPage($event)"
-        showFirstLastButtons
-        aria-label="Select page"
-      ></mat-paginator>
-    }
   </table>
 </ng-template>
 
 <ng-template #iurTable>
-  <table
-    mat-table
-    [dataSource]="dataSource"
-    class="w-100"
-    matSort
-    matSortDisableClear
-    (matSortChange)="sortIurTable($event)"
-    [hidden]="iurTableState.isLoadingResults && iurTableState.resultsLength > 0"
-  >
+  @if (iurTableState.resultsLength > iurTableState.pageSize) {
+    <mat-paginator
+      [pageSize]="iurTableState.pageSize"
+      [hidePageSize]="true"
+      [pageIndex]="iurTableState.page"
+      [disabled]="iurTableState.isLoadingResults"
+      [length]="iurTableState.resultsLength"
+      (page)="changeIurPage($event)"
+      showFirstLastButtons
+      aria-label="Select page"
+    ></mat-paginator>
+  }
+  <table mat-table [dataSource]="iurTableState.dataSource" class="w-100" matSort matSortDisableClear (matSortChange)="sortIurTable($event)">
     <ng-container matColumnDef="iuv">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="iuv">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.iuv' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.iuv' | translate }}
       </th>
       <td mat-cell *matCellDef="let row">{{ row.iuv }}</td>
     </ng-container>
     <!-- TODO right property-->
-    <ng-container matColumnDef="transferId">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header="transferId">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.transferId' | translate }}
+    <ng-container matColumnDef="creditorInstitutionId">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="creditorInstitutionId">
+        {{ 'pagopaCruscottoApp.reportingFlow.creditorInstitutionId' | translate }}
       </th>
-      <td mat-cell *matCellDef="let row">{{ row.transferId }}</td>
+      <td mat-cell *matCellDef="let row">{{ row.creditorInstitutionId }}</td>
     </ng-container>
     <!-- TODO right property-->
-    <ng-container matColumnDef="paTransfer">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header="paTransfer">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.paTransfer' | translate }}
+    <ng-container matColumnDef="amount">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="amount">
+        {{ 'pagopaCruscottoApp.reportingFlow.amount' | translate }}
       </th>
-      <td mat-cell *matCellDef="let row">{{ row.paTransfer }}</td>
+      <td mat-cell *matCellDef="let row">{{ row.amount | currency: 'EUR' }}</td>
     </ng-container>
     <!-- TODO right property-->
     <ng-container matColumnDef="paEmittente">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="paEmittente">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.paEmittente' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.paEmittente' | translate }}
       </th>
       <td mat-cell *matCellDef="let row">{{ row.paEmittente }}</td>
     </ng-container>
     <!-- TODO right property-->
     <ng-container matColumnDef="amountTransfer">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="amountTransfer">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.amountTransfer' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.amountTransfer' | translate }}
       </th>
       <td mat-cell *matCellDef="let row">{{ row.amountTransfer }}</td>
     </ng-container>
     <ng-container matColumnDef="flowId">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="flowId">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.flowId' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.flowId' | translate }}
       </th>
       <td mat-cell *matCellDef="let row">{{ row.flowId }}</td>
     </ng-container>
     <ng-container matColumnDef="insertedTimestamp">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="insertedTimestamp">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.insertedTimestamp' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.insertedTimestamp' | translate }}
       </th>
       <td mat-cell *matCellDef="let row">{{ row.insertedTimestamp | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
     </ng-container>
-    <ng-container matColumnDef="revisionOrdinal">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header="revisionOrdinal">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.revisionOrdinal' | translate }}
+    <ng-container matColumnDef="revisionNumber">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="revisionNumber">
+        {{ 'pagopaCruscottoApp.reportingFlow.revisionNumber' | translate }}
       </th>
-      <td mat-cell *matCellDef="let row">{{ row.revisionOrdinal / row.totalRevisions }}</td>
+      <td mat-cell *matCellDef="let row">{{ row.revisionNumber }} / {{ row.totalFlowRevisions }}</td>
     </ng-container>
     <ng-container matColumnDef="iur">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="iur">
-        {{ 'pagopaCruscottoApp.reportingFlow.result.iur' | translate }}
+        {{ 'pagopaCruscottoApp.reportingFlow.iur' | translate }}
       </th>
       <td mat-cell *matCellDef="let row">{{ row.iur }}</td>
     </ng-container>
@@ -241,28 +243,14 @@
     <tr mat-header-row *matHeaderRowDef="iurTableState.displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: iurTableState.displayedColumns"></tr>
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell font-weight-bold">
+      <td class="mat-cell" colspan="6">
         @if (iurTableState.isLoadingResults) {
-          <div><span class="spinner-border spinner-border-sm text-primary p-1"></span>Loading...</div>
+          <span class="spinner-border spinner-border-sm text-primary p-1"></span>Loading...
         } @else if (iurTableState.resultsLength === 0) {
-          <div class="no-data-row">
-            <mat-icon svgIcon="no-data"></mat-icon>
-            <span>{{ 'entity.list.noResult' | translate }}</span>
-          </div>
+          <mat-icon svgIcon="no-data"></mat-icon>
+          <span>{{ 'entity.list.noResult' | translate }}</span>
         }
       </td>
     </tr>
-    @if (iurTableState.resultsLength > 0) {
-      <mat-paginator
-        [pageSize]="iurTableState.pageSize"
-        [hidePageSize]="true"
-        [pageIndex]="iurTableState.page"
-        [disabled]="iurTableState.isLoadingResults"
-        [length]="iurTableState.resultsLength"
-        (page)="changeIurPage($event)"
-        showFirstLastButtons
-        aria-label="Select page"
-      ></mat-paginator>
-    }
   </table>
 </ng-template>

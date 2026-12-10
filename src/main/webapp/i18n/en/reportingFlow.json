@@ -3,7 +3,7 @@
     "reportingFlow": {
       "title": "Reporting flows",
       "flowTab": "Flows",
-      "iurTab": "IUR",
+      "iurTab": "IUV",
       "filter": {
         "flowId": "Flow ID",
         "dateRange": "Date range",
@@ -11,30 +11,32 @@
         "iuv": "IUV",
         "iur": "IUR"
       },
-      "result": {
-        "flowId": "Flow ID",
-        "iuv": "IUV",
-        "iur": "IUR",
-        "insertedTimestamp": "Insertion date",
-        "revisionOrdinal": "Revision",
-        "pspIntermediaryId": "PSP intermediary ID",
-        "paymentCount": "Number of payments",
-        "paidAmount": "Paid amount"
-      },
-      "detail": {
-        "title": "Reporting flow details",
-        "flowId": "Flow ID",
-        "psp": "PSP",
-        "insertedTimestamp": "Insertion date",
-        "flowDateTime": "Flow date",
-        "settlementDate": "Settlement date",
-        "paymentCount": "Number of payments",
-        "paidAmount": "Paid amount",
-        "pspIntermediaryId": "PSP intermediary ID",
-        "creditorInstitutionId": "Creditor Institution ID",
-        "reason": "Reason",
-        "revisionId": "Revision ID"
-      }
+      "flowId": "Flow ID",
+      "iuv": "IUV",
+      "iur": "IUR",
+      "insertedTimestamp": "Insertion date",
+      "revisionOrdinal": "Revision",
+      "pspIntermediaryId": "PSP intermediary ID",
+      "paymentCount": "Number of payments",
+      "paidAmount": "Paid amount",
+      "recordId": "Technical row ID",
+      "revisionId": "Revision ID",
+      "revisionNumber": "Revision number",
+      "amount": "Amount",
+      "outcomeCode": "Outcome code",
+      "paymentOutcomeDate": "Payment outcome date",
+      "idsp": "IDSP",
+      "flowDateTime": "Flow date and time",
+      "pspId": "PSP ID",
+      "creditorInstitutionId": "Creditor institution ID",
+      "dateInserted": "Insertion date",
+      "noResult": "No other revision found",
+      "detailTitle": "Reporting flow details",
+      "export": "Export",
+      "psp": "PSP",
+      "settlementDate": "Settlement date",
+      "reason": "Reason",
+      "revision": "Revision"
     }
   }
 }
