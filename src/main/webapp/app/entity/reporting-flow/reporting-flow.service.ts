@@ -16,7 +16,7 @@ import { ApplicationConfigService } from 'app/core/config/application-config.ser
 export class ReportingFlowService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
-  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/instances');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/fdr');
 
   //GET /fdr/flows
   searchFlows(req: ISearchFlowsRequest): Observable<HttpResponse<IFlowRevisionSummaryDTO[]>> {
@@ -24,7 +24,7 @@ export class ReportingFlowService {
     if (req.flowId) params = params.set('flowId', req.flowId);
     if (req.iuv) params = params.set('iuv', req.iuv);
     if (req.iur) params = params.set('iur', req.iur);
-    return this.http.get<IFlowRevisionSummaryDTO[]>(`${this.resourceUrl}/api/fdr/flows`, { params, observe: 'response' });
+    return this.http.get<IFlowRevisionSummaryDTO[]>(`${this.resourceUrl}//flows`, { params, observe: 'response' });
   }
 
   //GET /fdr/payments
@@ -32,7 +32,7 @@ export class ReportingFlowService {
     let params = this.toSearchParams(req);
     if (req.iuv) params = params.set('iuv', req.iuv);
     if (req.iur) params = params.set('iur', req.iur);
-    return this.http.get<IReportedPaymentRowDTO[]>(`${this.resourceUrl}api/fdr/payments`, { params, observe: 'response' });
+    return this.http.get<IReportedPaymentRowDTO[]>(`${this.resourceUrl}/payments`, { params, observe: 'response' });
   }
 
   private toSearchParams(req: ISearchFlowsRequest | ISearchPaymentsRequest): HttpParams {
@@ -47,7 +47,7 @@ export class ReportingFlowService {
 
   //GET /fdr/flow-revisions/{revisionId}
   getRevision(revisionId: string): Observable<IFlowRevisionDetailDTO> {
-    return this.http.get<IFlowRevisionDetailDTO>(`${this.resourceUrl}api/fdr/flow-revisions/${encodeURIComponent(revisionId)}`);
+    return this.http.get<IFlowRevisionDetailDTO>(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(revisionId)}`);
   }
 
   //GET /fdr/flow-revisions/{revisionId}/payments
@@ -56,23 +56,20 @@ export class ReportingFlowService {
     if (req.page != null) params = params.set('page', req.page);
     if (req.size != null) params = params.set('size', req.size);
     if (req.sort) params = params.set('sort', req.sort[0]);
-    return this.http.get<IReportedPaymentRowDTO[]>(
-      `${this.resourceUrl}api/fdr/flow-revisions/${encodeURIComponent(req.revisionId)}/payments`,
-      {
-        params,
-        observe: 'response',
-      },
-    );
+    return this.http.get<IReportedPaymentRowDTO[]>(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(req.revisionId)}/payments`, {
+      params,
+      observe: 'response',
+    });
   }
 
   //GET /fdr/flows/{flowId}/revisions
   getAllRevisions(flowId: string): Observable<GetOtherRevisionsResponse> {
-    return this.http.get<GetOtherRevisionsResponse>(`${this.resourceUrl}api/fdr/flows/${encodeURIComponent(flowId)}/revisions`);
+    return this.http.get<GetOtherRevisionsResponse>(`${this.resourceUrl}/flows/${encodeURIComponent(flowId)}/revisions`);
   }
 
   //GET /fdr/flow-revisions/{revisionId}/export
   exportRevisionPayments(revisionId: string): Observable<Blob> {
-    return this.http.get(`${this.resourceUrl}api/fdr/flow-revisions/${encodeURIComponent(revisionId)}/export`, {
+    return this.http.get(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(revisionId)}/export`, {
       responseType: 'blob',
     });
   }
