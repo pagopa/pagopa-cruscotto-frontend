@@ -8,7 +8,7 @@ export interface ISearchFlowsRequest {
   businessDayTo?: string; // date
   page?: number;
   size?: number;
-  sort?: string[];
+  sort?: string;
 }
 
 export interface IFlowRevisionSummaryDTO {
@@ -17,10 +17,13 @@ export interface IFlowRevisionSummaryDTO {
   insertedTimestamp?: string; // date-time
   flowDateTime?: string; // date-time
   settlementDate?: string; // date-time
-  pspId?: string;
-  pspIntermediaryId?: string;
+  pspCode?: string;
+  pspDescription?: string | null;
+  pspIntermediaryCode?: string;
+  pspIntermediaryDescription?: string | null;
   paidAmount?: number;
   creditorInstitutionId?: string;
+  creditorInstitutionDescription?: string | null;
   dateInserted?: string; // date
   paymentsCount?: number; // int32
   revisionNumber?: number; // int32
@@ -36,7 +39,7 @@ export interface ISearchPaymentsRequest {
   businessDayTo?: string; // date
   page?: number;
   size?: number;
-  sort?: string[];
+  sort?: string;
 }
 
 //GET /fdr/flows/{flowId}/revisions - elenco degli UUID reali (`UNIQUE_ID`) delle revisioni dello stesso ID_FLUSSO
@@ -65,7 +68,7 @@ export interface IFlowRevisionPaymentRequest {
   revisionId: string;
   page?: number;
   size?: number;
-  sort?: string[];
+  sort?: string;
 }
 
 export interface IReportedPaymentRowDTO {
@@ -79,10 +82,13 @@ export interface IReportedPaymentRowDTO {
   paymentOutcomeDate?: string;
   idsp?: number;
   flowDateTime?: string;
-  pspId?: string;
-  pspIntermediaryId?: string;
+  pspCode?: string;
+  pspDescription?: string | null;
+  pspIntermediaryCode?: string;
+  pspIntermediaryDescription?: string | null;
   insertedTimestamp?: string;
   creditorInstitutionId?: string;
+  creditorInstitutionDescription?: string | null;
   dateInserted?: string;
 }
 

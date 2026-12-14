@@ -59,6 +59,7 @@ export class RicercaFlussiRendicontazioneComponent {
     enabled: false,
     isLoadingResults: false,
     page: 0,
+    sort: '',
     resultsLength: 0,
     pageSize: 20,
     dataSource: [],
@@ -68,10 +69,13 @@ export class RicercaFlussiRendicontazioneComponent {
     enabled: false,
     isLoadingResults: false,
     page: 0,
+    sort: '',
     resultsLength: 0,
     pageSize: 20,
     dataSource: [],
     displayedColumns: ['iuv', 'creditorInstitutionId', 'amount', 'flowId', 'insertedTimestamp', 'iur', 'action'],
+    displayedColumnsWithExpand: ['iuv', 'creditorInstitutionId', 'amount', 'flowId', 'insertedTimestamp', 'iur', 'action', 'expand'],
+    expandedElement: null,
   };
   fb: FormBuilder = new FormBuilder();
   searchForm = this.fb.group(
@@ -149,38 +153,58 @@ export class RicercaFlussiRendicontazioneComponent {
   }
 
   sortFdrTable(event: Sort) {
-    const sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
-    this.search(undefined, sort);
+    this.fdrTableState.dataSource = [];
+    this.fdrTableState.isLoadingResults = true;
+    this.fdrTableState.sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
+    const request = this.getFormValues(0, this.fdrTableState.sort);
+    this.getFlows(request);
   }
   sortIurTable(event: Sort) {
-    const sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
-    this.search(undefined, sort);
+    this.iurTableState.dataSource = [];
+    this.iurTableState.isLoadingResults = true;
+    this.iurTableState.sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
+    const request = this.getFormValues(0, this.iurTableState.sort);
+    this.getFlows(request);
   }
   changeFdrPage(event: PageEvent) {
-    this.getFlows({
-      flowId: this.searchForm.get('flowId')?.value || undefined,
-      iuv: this.searchForm.get('iuv')?.value || undefined,
-      iur: this.searchForm.get('iur')?.value || undefined,
-      businessDayFrom: this.searchForm.get('businessDayFrom')?.value || undefined,
-      businessDayTo: this.searchForm.get('businessDayTo')?.value || undefined,
-      creditorInstitutionId: this.searchForm.get('creditorInstitutionId')?.value || undefined,
-      page: event.pageIndex,
-    });
+    this.fdrTableState.dataSource = [];
+    this.fdrTableState.isLoadingResults = true;
+    const request = this.getFormValues(0, this.fdrTableState.sort);
+    this.getFlows(request);
   }
   changeIurPage(event: PageEvent) {
-    this.getPayments({
-      iuv: this.searchForm.get('iuv')?.value || undefined,
-      iur: this.searchForm.get('iur')?.value || undefined,
-      businessDayFrom: this.searchForm.get('businessDayFrom')?.value || undefined,
-      businessDayTo: this.searchForm.get('businessDayTo')?.value || undefined,
-      creditorInstitutionId: this.searchForm.get('creditorInstitutionId')?.value || undefined,
-      page: event.pageIndex,
-    });
+    this.iurTableState.dataSource = [];
+    this.iurTableState.isLoadingResults = true;
+    const request = this.getFormValues(event.pageIndex, this.iurTableState.sort);
+    this.getPayments(request);
   }
 
   openDetail(el: IFlowRevisionSummaryDTO | IReportedPaymentRowDTO) {
     if (el.revisionId) {
       void this.router.navigate([el.revisionId], { relativeTo: this.route });
     }
+  }
+
+  isExpanded(element: IReportedPaymentRowDTO) {
+    return this.iurTableState.expandedElement === element;
+  }
+
+  /** Toggles the expanded state of an element. */
+  toggle(element: IReportedPaymentRowDTO) {
+    this.iurTableState.expandedElement = this.isExpanded(element) ? null : element;
+  }
+
+  private getFormValues(page?: number, sort?: string) {
+    const formValues = this.searchForm.getRawValue();
+    return {
+      flowId: formValues.flowId ?? undefined,
+      iur: formValues.iur ?? undefined,
+      iuv: formValues.iuv ?? undefined,
+      businessDayFrom: formValues.businessDayFrom ?? undefined,
+      businessDayTo: formValues.businessDayTo ?? undefined,
+      creditorInstitutionId: formValues.creditorInstitutionId ?? undefined,
+      page: page ?? 0,
+      sort: sort ?? undefined,
+    };
   }
 }

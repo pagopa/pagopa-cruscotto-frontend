@@ -17,7 +17,11 @@
       "insertedTimestamp": "Insertion date",
       "revisionOrdinal": "Revision",
       "pspIntermediaryId": "PSP intermediary ID",
+      "pspDescription": "PSP description",
+      "pspCode": "PSP code",
+      "pspIntermediaryCode": "PSP intermediary code",
       "paymentCount": "Number of payments",
+      "paymentsCount": "Number of payments",
       "paidAmount": "Paid amount",
       "recordId": "Technical row ID",
       "revisionId": "Revision ID",
@@ -29,14 +33,16 @@
       "flowDateTime": "Flow date and time",
       "pspId": "PSP ID",
       "creditorInstitutionId": "Creditor institution ID",
+      "paEmittente": "Issuing PA",
+      "amountTransfer": "Transfer amount",
       "dateInserted": "Insertion date",
-      "noResult": "No other revision found",
+      "noResult": "Only revision of this flow",
       "detailTitle": "Reporting flow details",
       "export": "Export",
       "psp": "PSP",
       "settlementDate": "Settlement date",
       "reason": "Reason",
-      "revision": "Revision"
+      "changeRevision": "Change revision"
     }
   }
 }

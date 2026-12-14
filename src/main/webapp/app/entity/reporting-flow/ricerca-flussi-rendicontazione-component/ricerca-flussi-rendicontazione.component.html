@@ -112,11 +112,11 @@
       </th>
       <td mat-cell *matCellDef="let row">{{ row.revisionNumber }} / {{ row.totalFlowRevisions }}</td>
     </ng-container>
-    <ng-container matColumnDef="pspIntermediaryId">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header="pspIntermediaryId">
-        {{ 'pagopaCruscottoApp.reportingFlow.pspIntermediaryId' | translate }}
+    <ng-container matColumnDef="pspDescription">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="pspDescription">
+        {{ 'pagopaCruscottoApp.reportingFlow.pspDescription' | translate }}
       </th>
-      <td mat-cell *matCellDef="let row">{{ row.pspIntermediaryId }}</td>
+      <td mat-cell *matCellDef="let row">{{ row.pspDescription }}</td>
     </ng-container>
     <ng-container matColumnDef="paymentsCount">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="paymentsCount">
@@ -173,7 +173,15 @@
       aria-label="Select page"
     ></mat-paginator>
   }
-  <table mat-table [dataSource]="iurTableState.dataSource" class="w-100" matSort matSortDisableClear (matSortChange)="sortIurTable($event)">
+  <table
+    mat-table
+    multiTemplateDataRows
+    [dataSource]="iurTableState.dataSource"
+    class="w-100"
+    matSort
+    matSortDisableClear
+    (matSortChange)="sortIurTable($event)"
+  >
     <ng-container matColumnDef="iuv">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="iuv">
         {{ 'pagopaCruscottoApp.reportingFlow.iuv' | translate }}
@@ -238,10 +246,46 @@
         <button mat-icon-button color="primary" type="button" (click)="openDetail(row)" [matTooltip]="'Vedi dettaglio'">
           <mat-icon>visibility</mat-icon>
         </button>
+        <button
+          mat-icon-button
+          aria-label="expand row"
+          (click)="toggle(row); $event.stopPropagation()"
+          [class.example-toggle-button-expanded]="isExpanded(row)"
+        >
+          <mat-icon>keyboard_arrow_down</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <!-- Content of expanded row -->
+    <ng-container matColumnDef="expandedDetail">
+      <td mat-cell *matCellDef="let element" [attr.colspan]="6">
+        <div class="col-lg-4 mb-3">
+          <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.pspId">ID PSP</div>
+          <div class="fw-bold">{{ element.pspId }}</div>
+        </div>
+        <div class="col-lg-4 mb-3">
+          <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.pspCode">Codice PSP</div>
+          <div class="fw-bold">{{ element.pspCode }}</div>
+        </div>
+        <div class="col-lg-4 mb-3">
+          <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryCode">ID Intermediario</div>
+          <div class="fw-bold">{{ element.pspIntermediaryCode }}</div>
+        </div>
+        <div class="col-lg-4 mb-3">
+          <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionId">ID Intermediario</div>
+          <div class="fw-bold">{{ element.creditorInstitutionId }}</div>
+        </div>
       </td>
     </ng-container>
     <tr mat-header-row *matHeaderRowDef="iurTableState.displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: iurTableState.displayedColumns"></tr>
+    <tr
+      mat-row
+      *matRowDef="let element; columns: iurTableState.displayedColumns"
+      class="example-element-row"
+      [class.example-expanded-row]="isExpanded(element)"
+    ></tr>
+    <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
     <tr class="mat-row" *matNoDataRow>
       <td class="mat-cell" colspan="6">
         @if (iurTableState.isLoadingResults) {

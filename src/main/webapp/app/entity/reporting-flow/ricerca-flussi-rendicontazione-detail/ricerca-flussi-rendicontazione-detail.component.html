@@ -2,8 +2,20 @@
   <div class="d-flex align-items-center justify-content-between w-100 mb-5">
     <div class="h2" jhiTranslate="pagopaCruscottoApp.reportingFlow.title">Dettaglio flusso di rendicontazione</div>
     <div>
-      <button mat-stroked-button color="primary" type="button" (click)="exportRevisionPayments()">
-        <span jhiTranslate="pagopaCruscottoApp.reportingFlow.export">Export</span>
+      <button mat-stroked-button color="primary" type="button" (click)="exportRevisionPayments('xls')" [disabled]="isLoadingExcel">
+        @if (isLoadingExcel) {
+          <span class="spinner-border spinner-border-sm text-primary p-1"></span>
+        } @else {
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.export">Export Excel</span>
+        }
+        <mat-icon>download</mat-icon>
+      </button>
+      <button mat-stroked-button color="primary" type="button" (click)="exportRevisionPayments('csv')" [disabled]="isLoadingCSV">
+        @if (isLoadingCSV) {
+          <span class="spinner-border spinner-border-sm text-primary p-1"></span>
+        } @else {
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.export">Export CSV</span>
+        }
         <mat-icon>download</mat-icon>
       </button>
       <button mat-flat-button (click)="previousState()">
@@ -17,7 +29,7 @@
       <div class="row custom-row">
         <div class="col-lg-2">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.psp">PSP</span>
-          <p class="p-2 bg-light">{{ flow().pspId }}</p>
+          <p class="p-2 bg-light">{{ flow().pspDescription }}</p>
         </div>
         <div class="col-lg-4">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.flowId">ID flusso</span>
@@ -44,10 +56,6 @@
           <p class="p-2 bg-light">{{ flow().paidAmount | currency: 'EUR' }}</p>
         </div>
         <div class="col-lg-2">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryId">ID intermediario PSP</span>
-          <p class="p-2 bg-light">{{ flow().pspIntermediaryId }}</p>
-        </div>
-        <div class="col-lg-2">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionId">ID Dominio</span>
           <p class="p-2 bg-light">{{ flow().creditorInstitutionId }}</p>
         </div>
@@ -60,16 +68,16 @@
           <p class="p-2 bg-light">{{ flow().revisionId }}</p>
         </div>
         <div class="col-3 p-2 m-2">
-          Revisione&nbsp;&nbsp;
           @if (isLoadingRevisions) {
             <div class="spinner-border spinner-border-sm text-primary"></div>
             Loading...
           } @else if (revisions.length === 1) {
-            <span jhiTranslate="pagopaCruscottoApp.reportingFlow.noResult">Nessun'altra revisione trovata</span>
+            <span jhiTranslate="pagopaCruscottoApp.reportingFlow.noResult">Unica revisione per questo flusso</span>
           } @else {
+            <span jhiTranslate="pagopaCruscottoApp.reportingFlow.changeRevision">Cambia revisione</span>
             <mat-select [value]="flow().revisionId" (selectionChange)="switchRevision($event.value)">
               @for (revision of revisions; track revision.revisionId; let index = $index) {
-                <mat-option [value]="revision.revisionId">{{ index + 1 }} - {{ revision.revisionId }}</mat-option>
+                <mat-option [value]="revision.revisionId">{{ index + 1 }} - {{ revision.insertedTimestamp }}</mat-option>
               }
             </mat-select>
           }
@@ -91,7 +99,7 @@
           aria-label="Select page"
         ></mat-paginator>
       }
-      <table mat-table [dataSource]="dataSource" class="w-100" matSort matSortDisableClear>
+      <table mat-table [dataSource]="dataSource" class="w-100" matSort matSortDisableClear (matSortChange)="getPayments(undefined, $event)">
         <ng-container matColumnDef="recordId">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="recordId">
             {{ 'pagopaCruscottoApp.reportingFlow.recordId' | translate }}

@@ -24,6 +24,9 @@ export class ReportingFlowService {
     if (req.flowId) params = params.set('flowId', req.flowId);
     if (req.iuv) params = params.set('iuv', req.iuv);
     if (req.iur) params = params.set('iur', req.iur);
+    if (req.page) params = params.set('iur', req.page);
+    if (req.sort) params = params.set('iur', req.sort[0]);
+    if (req.size) params = params.set('iur', req.size);
     return this.http.get<IFlowRevisionSummaryDTO[]>(`${this.resourceUrl}//flows`, { params, observe: 'response' });
   }
 
@@ -41,7 +44,7 @@ export class ReportingFlowService {
     if (req.businessDayTo) params = params.set('businessDayTo', req.businessDayTo);
     if (req.page != null) params = params.set('page', req.page);
     if (req.size != null) params = params.set('size', req.size);
-    if (req.sort) params = params.set('sort', req.sort[0]);
+    if (req.sort) params = params.set('sort', req.sort);
     return params;
   }
 
@@ -55,7 +58,7 @@ export class ReportingFlowService {
     let params = new HttpParams();
     if (req.page != null) params = params.set('page', req.page);
     if (req.size != null) params = params.set('size', req.size);
-    if (req.sort) params = params.set('sort', req.sort[0]);
+    if (req.sort) params = params.set('sort', req.sort);
     return this.http.get<IReportedPaymentRowDTO[]>(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(req.revisionId)}/payments`, {
       params,
       observe: 'response',
@@ -67,9 +70,9 @@ export class ReportingFlowService {
     return this.http.get<GetOtherRevisionsResponse>(`${this.resourceUrl}/flows/${encodeURIComponent(flowId)}/revisions`);
   }
 
-  //GET /fdr/flow-revisions/{revisionId}/export
-  exportRevisionPayments(revisionId: string): Observable<Blob> {
-    return this.http.get(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(revisionId)}/export`, {
+  //GET /fdr/flow-revisions/{revisionId}/export/{type}
+  exportRevisionPayments(revisionId: string, type: string): Observable<Blob> {
+    return this.http.get(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(revisionId)}/export/${type == 'csv' ? 'csv' : 'excel'}`, {
       responseType: 'blob',
     });
   }

@@ -17,6 +17,10 @@
       "insertedTimestamp": "Data di inserimento",
       "revisionOrdinal": "Revisione",
       "pspIntermediaryId": "ID intermediario PSP",
+      "pspDescription": "Descrizione PSP",
+      "pspCode": "Codice PSP",
+      "pspIntermediaryCode": "Codice intermediario PSP",
+      "paymentCount": "Numero pagamenti",
       "paymentsCount": "Numero pagamenti",
       "paidAmount": "Importo pagato",
       "recordId": "ID tecnico riga",
@@ -29,14 +33,16 @@
       "flowDateTime": "Data e ora flusso",
       "pspId": "ID PSP",
       "creditorInstitutionId": "ID ente creditore",
+      "paEmittente": "PA emittente",
+      "amountTransfer": "Importo trasferimento",
       "dateInserted": "Data inserimento",
-      "noResult": "Nessun'altra revisione trovata",
+      "noResult": "Unica revisione per questo flusso",
       "detailTitle": "Dettaglio flusso di rendicontazione",
       "export": "Esporta",
       "psp": "PSP",
       "settlementDate": "Data di regolamento",
       "reason": "Causale",
-      "revision": "Revisione"
+      "changeRevision": "Cambia revisione"
     }
   }
 }

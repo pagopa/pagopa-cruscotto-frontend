@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSortModule } from '@angular/material/sort';
+import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -38,7 +38,6 @@ import { TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
     MatSelectModule,
     TranslateModule,
     DatePipe,
-    DecimalPipe,
     CurrencyPipe,
   ],
   templateUrl: './ricerca-flussi-rendicontazione-detail.component.html',
@@ -60,7 +59,10 @@ export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
   ];
   page = 0;
   pageSize = 10;
+  sort: string = '';
   resultsLength = 0;
+  isLoadingCSV = false;
+  isLoadingExcel = false;
   isLoadingResults = false;
   isLoadingRevisions = false;
   revisions: IFlowRevisionNavigationDTO[] = [];
@@ -73,16 +75,23 @@ export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
     this.getRevisions();
   }
 
-  getPayments(page: PageEvent) {
+  getPayments(page?: PageEvent, sort?: Sort) {
+    this.dataSource = [];
     this.isLoadingResults = true;
+    if (sort) this.sort = `${sort.active},${sort.direction}`;
     this.reportingFlowService
-      .getRevisionPayments({ revisionId: this.flow().revisionId!, page: page.pageIndex, size: page.pageSize })
+      .getRevisionPayments({
+        revisionId: this.flow().revisionId!,
+        page: page ? page.pageIndex : 0,
+        size: page ? page.pageSize : 20,
+        sort: this.sort,
+      })
       .subscribe({
         next: response => {
           this.dataSource = response.body ?? [];
           this.resultsLength = Number(response.headers.get(TOTAL_COUNT_RESPONSE_HEADER)) || 0;
-          this.isLoadingResults = false;
         },
+        complete: () => (this.isLoadingResults = false),
       });
   }
 
@@ -113,25 +122,31 @@ export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
     }
   }
 
-  exportRevisionPayments(): void {
+  exportRevisionPayments(type: string): void {
     const revisionId = this.flow().revisionId;
+    if (type == 'csv') this.isLoadingCSV = true;
+    if (type == 'xls') this.isLoadingExcel = true;
     if (!revisionId) {
       console.error('Cannot export payments: the flow has no revision ID.');
       return;
     }
 
-    this.reportingFlowService.exportRevisionPayments(revisionId).subscribe({
+    this.reportingFlowService.exportRevisionPayments(revisionId, type).subscribe({
       next: blob => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `reporting-flow-${revisionId}.csv`;
+        link.download = `reporting-flow-${revisionId}.${type}`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
       },
       error: error => console.error(error),
+      complete: () => {
+        this.isLoadingCSV = false;
+        this.isLoadingExcel = false;
+      },
     });
   }
 
