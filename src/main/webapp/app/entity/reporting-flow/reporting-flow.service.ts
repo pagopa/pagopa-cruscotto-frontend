@@ -16,7 +16,7 @@ import { ApplicationConfigService } from 'app/core/config/application-config.ser
 export class ReportingFlowService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
-  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/fdr');
+  private readonly resourceUrl = this.applicationConfigService.getPaymentsEndpoint('api/fdr');
 
   //GET /fdr/flows
   searchFlows(req: ISearchFlowsRequest): Observable<HttpResponse<IFlowRevisionSummaryDTO[]>> {
