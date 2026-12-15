@@ -127,14 +127,6 @@ export class RicercaMassivaComponent implements OnInit, OnDestroy {
     window.history.back();
   }
 
-  onCsvUpload(): void {
-    void this.router.navigate(['/bulk/ricerca-massiva/csv']);
-  }
-
-  onNewInstance(): void {
-    void this.router.navigate(['/bulk/ricerca-massiva/new']);
-  }
-
   trackId(_index: number, item: SearchInstanceDTO): string {
     return item.id ?? '';
   }

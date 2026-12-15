@@ -42,7 +42,7 @@
       "psp": "PSP",
       "settlementDate": "Settlement date",
       "reason": "Reason",
-      "changeRevision": "Change revision"
+      "changeRevision": "Current revision:"
     }
   }
 }

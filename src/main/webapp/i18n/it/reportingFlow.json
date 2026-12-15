@@ -42,7 +42,7 @@
       "psp": "PSP",
       "settlementDate": "Data di regolamento",
       "reason": "Causale",
-      "changeRevision": "Cambia revisione"
+      "changeRevision": "Revisione attuale:"
     }
   }
 }

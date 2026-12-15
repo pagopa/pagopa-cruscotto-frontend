@@ -18,19 +18,38 @@
         }
         <mat-icon>download</mat-icon>
       </button>
-      <button mat-flat-button (click)="previousState()">
-        <mat-icon>undo</mat-icon><span jhiTranslate="entity.action.back">Back</span>
-      </button>
+      <button mat-flat-button [routerLink]="['..']"><mat-icon>undo</mat-icon><span jhiTranslate="entity.action.back">Back</span></button>
     </div>
   </div>
 
   <mat-card class="mat-elevation-z8 mb-4">
     <mat-card-content>
       <div class="row custom-row">
-        <div class="col-lg-2">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.psp">PSP</span>
+        <div class="col-lg-1">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionId"></span>
+          <p class="p-2 bg-light">{{ flow().creditorInstitutionId }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionDescription"></span>
+          <p class="p-2 bg-light">{{ flow().creditorInstitutionDescription }}</p>
+        </div>
+        <div class="col-lg-1">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspCode"></span>
+          <p class="p-2 bg-light">{{ flow().pspCode }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspDescription"></span>
           <p class="p-2 bg-light">{{ flow().pspDescription }}</p>
         </div>
+        <div class="col-lg-1">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryCode"></span>
+          <p class="p-2 bg-light">{{ flow().pspIntermediaryCode }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryDescription"></span>
+          <p class="p-2 bg-light">{{ flow().pspIntermediaryDescription }}</p>
+        </div>
+
         <div class="col-lg-4">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.flowId">ID flusso</span>
           <p class="p-2 bg-light">{{ flow().flowId }}</p>
@@ -55,34 +74,32 @@
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.paidAmount">Importo</span>
           <p class="p-2 bg-light">{{ flow().paidAmount | currency: 'EUR' }}</p>
         </div>
-        <div class="col-lg-2">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionId">ID Dominio</span>
-          <p class="p-2 bg-light">{{ flow().creditorInstitutionId }}</p>
-        </div>
-        <div class="col-lg-3">
+        <div class="col-lg-6">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.reason">Causale</span>
           <p class="p-2 bg-light">{{ flow().reason }}</p>
         </div>
-        <div class="col-lg-3">
+        <div class="col-lg-6">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.revisionId">ID unico</span>
           <p class="p-2 bg-light">{{ flow().revisionId }}</p>
         </div>
-        <div class="col-3 p-2 m-2">
-          @if (isLoadingRevisions) {
-            <div class="spinner-border spinner-border-sm text-primary"></div>
-            Loading...
-          } @else if (revisions.length === 1) {
-            <span jhiTranslate="pagopaCruscottoApp.reportingFlow.noResult">Unica revisione per questo flusso</span>
-          } @else {
-            <span jhiTranslate="pagopaCruscottoApp.reportingFlow.changeRevision">Cambia revisione</span>
-            <mat-select [value]="flow().revisionId" (selectionChange)="switchRevision($event.value)">
-              @for (revision of revisions; track revision.revisionId; let index = $index) {
-                <mat-option [value]="revision.revisionId">{{ index + 1 }} - {{ revision.insertedTimestamp }}</mat-option>
-              }
-            </mat-select>
-          }
-        </div>
       </div>
+      @if (isLoadingRevisions) {
+        <div class="spinner-border spinner-border-sm text-primary pe-1"></div>
+        Loading...
+      } @else if (revisions.length === 1) {
+        <span jhiTranslate="pagopaCruscottoApp.reportingFlow.noResult">Unica revisione per questo flusso</span>
+      } @else {
+        <b jhiTranslate="pagopaCruscottoApp.reportingFlow.changeRevision">Cambia revisione</b>
+        <mat-form-field class="col-2 ms-2">
+          <mat-select [value]="flow().revisionId" (selectionChange)="switchRevision($event.value)">
+            @for (revision of revisions; track revision.revisionId; let index = $index) {
+              <mat-option [value]="revision.revisionId"
+                >{{ index + 1 }} - {{ revision.insertedTimestamp | date: 'dd/MM/yyyy HH:mm' }}</mat-option
+              >
+            }
+          </mat-select>
+        </mat-form-field>
+      }
     </mat-card-content>
   </mat-card>
   <mat-card class="mat-elevation-z8">

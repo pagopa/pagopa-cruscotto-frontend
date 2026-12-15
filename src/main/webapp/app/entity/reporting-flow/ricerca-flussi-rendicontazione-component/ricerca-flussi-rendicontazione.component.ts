@@ -63,7 +63,16 @@ export class RicercaFlussiRendicontazioneComponent {
     resultsLength: 0,
     pageSize: 20,
     dataSource: [],
-    displayedColumns: ['flowId', 'insertedTimestamp', 'revisionNumber', 'paymentsCount', 'paidAmount', 'action'],
+    displayedColumns: [
+      'flowId',
+      'insertedTimestamp',
+      'revisionNumber',
+      'pspCode',
+      'pspDescription',
+      'paymentsCount',
+      'paidAmount',
+      'action',
+    ],
   };
   iurTableState: any = {
     enabled: false,
@@ -73,8 +82,7 @@ export class RicercaFlussiRendicontazioneComponent {
     resultsLength: 0,
     pageSize: 20,
     dataSource: [],
-    displayedColumns: ['iuv', 'creditorInstitutionId', 'amount', 'flowId', 'insertedTimestamp', 'iur', 'action'],
-    displayedColumnsWithExpand: ['iuv', 'creditorInstitutionId', 'amount', 'flowId', 'insertedTimestamp', 'iur', 'action'],
+    displayedColumns: ['iuv', 'iur', 'outcomeCode', 'creditorInstitutionId', 'amount', 'flowId', 'insertedTimestamp', 'action'],
     expandedElement: null,
   };
   fb: FormBuilder = new FormBuilder();
@@ -91,6 +99,10 @@ export class RicercaFlussiRendicontazioneComponent {
     },
     { validators: [exactlyOneSearchIdentifierValidator] },
   );
+
+  clear(): void {
+    this.searchForm.reset();
+  }
 
   search(page?: number, sort?: string) {
     this.fdrTableState.dataSource = [];
@@ -164,12 +176,12 @@ export class RicercaFlussiRendicontazioneComponent {
     this.iurTableState.isLoadingResults = true;
     this.iurTableState.sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
     const request = this.getFormValues(0, this.iurTableState.sort);
-    this.getFlows(request);
+    this.getPayments(request);
   }
   changeFdrPage(event: PageEvent) {
     this.fdrTableState.dataSource = [];
     this.fdrTableState.isLoadingResults = true;
-    const request = this.getFormValues(0, this.fdrTableState.sort);
+    const request = this.getFormValues(event.pageIndex, this.fdrTableState.sort);
     this.getFlows(request);
   }
   changeIurPage(event: PageEvent) {

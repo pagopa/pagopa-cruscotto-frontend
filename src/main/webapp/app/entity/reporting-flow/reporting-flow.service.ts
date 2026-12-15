@@ -1,6 +1,7 @@
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import dayjs from 'dayjs/esm';
+import { catchError, Observable, of } from 'rxjs';
 import {
   GetOtherRevisionsResponse,
   IFlowRevisionDetailDTO,
@@ -11,6 +12,7 @@ import {
   ISearchPaymentsRequest,
 } from './reporting-flow.model';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
+import { DATE_FORMAT } from 'app/config/input.constants';
 
 @Injectable({ providedIn: 'root' })
 export class ReportingFlowService {
@@ -24,7 +26,9 @@ export class ReportingFlowService {
     if (req.flowId) params = params.set('flowId', req.flowId);
     if (req.iuv) params = params.set('iuv', req.iuv);
     if (req.iur) params = params.set('iur', req.iur);
-    return this.http.get<IFlowRevisionSummaryDTO[]>(`${this.resourceUrl}/flows`, { params, observe: 'response' });
+    return this.http
+      .get<IFlowRevisionSummaryDTO[]>(`${this.resourceUrl}/flows`, { params, observe: 'response' })
+      .pipe(catchError(error => this.handleNotFound<IFlowRevisionSummaryDTO>(error)));
   }
 
   //GET /fdr/payments
@@ -32,13 +36,15 @@ export class ReportingFlowService {
     let params = this.toSearchParams(req);
     if (req.iuv) params = params.set('iuv', req.iuv);
     if (req.iur) params = params.set('iur', req.iur);
-    return this.http.get<IReportedPaymentRowDTO[]>(`${this.resourceUrl}/payments`, { params, observe: 'response' });
+    return this.http
+      .get<IReportedPaymentRowDTO[]>(`${this.resourceUrl}/payments`, { params, observe: 'response' })
+      .pipe(catchError(error => this.handleNotFound<IReportedPaymentRowDTO>(error)));
   }
 
   private toSearchParams(req: ISearchFlowsRequest | ISearchPaymentsRequest): HttpParams {
     let params = new HttpParams();
-    if (req.businessDayFrom) params = params.set('businessDayFrom', req.businessDayFrom);
-    if (req.businessDayTo) params = params.set('businessDayTo', req.businessDayTo);
+    if (req.businessDayFrom) params = params.set('businessDayFrom', dayjs(req.businessDayFrom).format(DATE_FORMAT));
+    if (req.businessDayTo) params = params.set('businessDayTo', dayjs(req.businessDayTo).format(DATE_FORMAT));
     if (req.page != null) params = params.set('page', req.page);
     if (req.size != null) params = params.set('size', req.size);
     if (req.sort) params = params.set('sort', req.sort);
@@ -56,10 +62,12 @@ export class ReportingFlowService {
     if (req.page != null) params = params.set('page', req.page);
     if (req.size != null) params = params.set('size', req.size);
     if (req.sort) params = params.set('sort', req.sort);
-    return this.http.get<IReportedPaymentRowDTO[]>(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(req.revisionId)}/payments`, {
-      params,
-      observe: 'response',
-    });
+    return this.http
+      .get<IReportedPaymentRowDTO[]>(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(req.revisionId)}/payments`, {
+        params,
+        observe: 'response',
+      })
+      .pipe(catchError(error => this.handleNotFound<IReportedPaymentRowDTO>(error)));
   }
 
   //GET /fdr/flows/{flowId}/revisions
@@ -72,5 +80,13 @@ export class ReportingFlowService {
     return this.http.get(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(revisionId)}/export/${type == 'csv' ? 'csv' : 'excel'}`, {
       responseType: 'blob',
     });
+  }
+
+  private handleNotFound<T>(error: unknown): Observable<HttpResponse<T[]>> {
+    if (error instanceof HttpErrorResponse && error.status === 404) {
+      return of(new HttpResponse<T[]>({ body: [] }));
+    }
+
+    throw error;
   }
 }

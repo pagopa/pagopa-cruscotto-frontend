@@ -15,7 +15,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { IFlowRevisionDetailDTO, IFlowRevisionNavigationDTO, IReportedPaymentRowDTO } from '../reporting-flow.model';
-import { ResolveFn, Router } from '@angular/router';
+import { ResolveFn, Router, RouterLink } from '@angular/router';
 import { ReportingFlowService } from '../reporting-flow.service';
 import { catchError, EMPTY } from 'rxjs';
 import { TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
@@ -39,6 +39,7 @@ import { TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
     TranslateModule,
     DatePipe,
     CurrencyPipe,
+    RouterLink,
   ],
   templateUrl: './ricerca-flussi-rendicontazione-detail.component.html',
   styleUrl: './ricerca-flussi-rendicontazione-detail.component.scss',
@@ -148,10 +149,6 @@ export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
         this.isLoadingExcel = false;
       },
     });
-  }
-
-  previousState(): void {
-    window.history.back();
   }
 }
 
