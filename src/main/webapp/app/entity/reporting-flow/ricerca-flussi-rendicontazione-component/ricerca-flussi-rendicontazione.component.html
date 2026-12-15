@@ -275,34 +275,34 @@
       <td mat-cell *matCellDef="let element" [attr.colspan]="iurTableState.displayedColumns.length">
         <div class="example-element-detail-wrapper" [class.example-element-detail-wrapper-expanded]="isExpanded(element)">
           <div class="example-element-detail d-flex justify-content-center">
-            <mat-card class="mat-elevation-z2 m-1 w-50">
+            <mat-card class="mat-elevation-z2 mb-2 w-50">
               <mat-card-content>
                 <div class="row">
                   <div class="col-lg-4 mb-3">
                     <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionId"></div>
-                    <div class="fw-bold">{{ element.creditorInstitutionId }}</div>
+                    <div class="fw-bold">{{ element.creditorInstitutionId ?? '--' }}</div>
                   </div>
                   <div class="col-lg-4 mb-3">
                     <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.pspCode"></div>
-                    <div class="fw-bold">{{ element.pspCode }}</div>
+                    <div class="fw-bold">{{ element.pspCode ?? '--' }}</div>
                   </div>
                   <div class="col-lg-4 mb-3">
                     <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryCode"></div>
-                    <div class="fw-bold">{{ element.pspIntermediaryCode }}</div>
+                    <div class="fw-bold">{{ element.pspIntermediaryCode ?? '--' }}</div>
                   </div>
                 </div>
                 <div class="row">
                   <div class="col-lg-4 mb-3">
                     <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionDescription"></div>
-                    <div class="fw-bold">{{ element.creditorInstitutionDescription }}</div>
+                    <div class="fw-bold">{{ element.creditorInstitutionDescription ?? '--' }}</div>
                   </div>
                   <div class="col-lg-4 mb-3">
                     <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.pspDescription"></div>
-                    <div class="fw-bold">{{ element.pspDescription }}</div>
+                    <div class="fw-bold">{{ element.pspDescription ?? '--' }}</div>
                   </div>
                   <div class="col-lg-4 mb-3">
                     <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryDescription"></div>
-                    <div class="fw-bold">{{ element.pspIntermediaryDescription }}</div>
+                    <div class="fw-bold">{{ element.pspIntermediaryDescription ?? '--' }}</div>
                   </div>
                 </div>
               </mat-card-content>

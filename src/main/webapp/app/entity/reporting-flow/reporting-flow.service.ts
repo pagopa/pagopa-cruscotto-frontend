@@ -45,6 +45,7 @@ export class ReportingFlowService {
     let params = new HttpParams();
     if (req.businessDayFrom) params = params.set('businessDayFrom', dayjs(req.businessDayFrom).format(DATE_FORMAT));
     if (req.businessDayTo) params = params.set('businessDayTo', dayjs(req.businessDayTo).format(DATE_FORMAT));
+    if (req.creditorInstitutionId) params = params.set('creditorInstitutionId', req.creditorInstitutionId);
     if (req.page != null) params = params.set('page', req.page);
     if (req.size != null) params = params.set('size', req.size);
     if (req.sort) params = params.set('sort', req.sort);
