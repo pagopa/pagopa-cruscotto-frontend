@@ -63,7 +63,7 @@ export class RicercaFlussiRendicontazioneComponent {
     resultsLength: 0,
     pageSize: 20,
     dataSource: [],
-    displayedColumns: ['flowId', 'insertedTimestamp', 'revisionNumber', 'pspIntermediaryId', 'paymentsCount', 'paidAmount', 'action'],
+    displayedColumns: ['flowId', 'insertedTimestamp', 'revisionNumber', 'paymentsCount', 'paidAmount', 'action'],
   };
   iurTableState: any = {
     enabled: false,
@@ -74,7 +74,7 @@ export class RicercaFlussiRendicontazioneComponent {
     pageSize: 20,
     dataSource: [],
     displayedColumns: ['iuv', 'creditorInstitutionId', 'amount', 'flowId', 'insertedTimestamp', 'iur', 'action'],
-    displayedColumnsWithExpand: ['iuv', 'creditorInstitutionId', 'amount', 'flowId', 'insertedTimestamp', 'iur', 'action', 'expand'],
+    displayedColumnsWithExpand: ['iuv', 'creditorInstitutionId', 'amount', 'flowId', 'insertedTimestamp', 'iur', 'action'],
     expandedElement: null,
   };
   fb: FormBuilder = new FormBuilder();
