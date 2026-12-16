@@ -2,14 +2,15 @@
   "pagopaCruscottoApp": {
     "reportingFlow": {
       "title": "Flussi di rendicontazione",
-      "flowTab": "Flows",
-      "iurTab": "IUV",
+      "flowTab": "Flusso",
+      "iurTab": "Pagamento",
       "filter": {
         "flowId": "ID flusso",
         "dateRange": "Data",
         "paTransfer": "PA transfer",
         "iuv": "IUV",
-        "iur": "IUR"
+        "iur": "IUR",
+        "exactlyOneSearchIdentifier": "Indicare uno e un solo identificativo tra ID flusso, IUV e IUR."
       },
       "flowId": "ID flusso",
       "iuv": "IUV",
@@ -19,7 +20,8 @@
       "pspIntermediaryId": "ID intermediario PSP",
       "pspDescription": "Descrizione PSP",
       "pspCode": "Codice PSP",
-      "pspIntermediaryCode": "Codice intermediario PSP",
+      "pspIntermediaryCode": "Intermediario PSP",
+      "pspIntermediaryDescription": "Descrizione intermediario PSP",
       "paymentCount": "Numero pagamenti",
       "paymentsCount": "Numero pagamenti",
       "paidAmount": "Importo pagato",
@@ -32,7 +34,8 @@
       "idsp": "IDSP",
       "flowDateTime": "Data e ora flusso",
       "pspId": "ID PSP",
-      "creditorInstitutionId": "ID ente creditore",
+      "creditorInstitutionId": "ID Dominio",
+      "creditorInstitutionDescription": "Descrizione ID Dominio",
       "paEmittente": "PA emittente",
       "amountTransfer": "Importo trasferimento",
       "dateInserted": "Data inserimento",

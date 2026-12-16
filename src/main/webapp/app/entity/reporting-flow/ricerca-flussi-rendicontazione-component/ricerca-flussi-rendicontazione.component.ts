@@ -20,6 +20,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
 import { IFlowRevisionSummaryDTO, IReportedPaymentRowDTO, ISearchFlowsRequest, ISearchPaymentsRequest } from '../reporting-flow.model';
+import TranslateDirective from 'app/shared/language/translate.directive';
 
 const exactlyOneSearchIdentifierValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const searchIdentifiers = ['flowId', 'iur', 'iuv'].filter(identifier => `${control.get(identifier)?.value ?? ''}`.trim().length > 0);
@@ -45,6 +46,7 @@ const exactlyOneSearchIdentifierValidator: ValidatorFn = (control: AbstractContr
     MatTabsModule,
     MatTooltipModule,
     TranslateModule,
+    TranslateDirective,
     DatePipe,
     CurrencyPipe,
   ],
@@ -67,8 +69,9 @@ export class RicercaFlussiRendicontazioneComponent {
       'flowId',
       'insertedTimestamp',
       'revisionNumber',
-      'pspCode',
       'pspDescription',
+      'creditorInstitutionId',
+      'creditorInstitutionDescription',
       'paymentsCount',
       'paidAmount',
       'action',
@@ -82,7 +85,18 @@ export class RicercaFlussiRendicontazioneComponent {
     resultsLength: 0,
     pageSize: 20,
     dataSource: [],
-    displayedColumns: ['iuv', 'iur', 'outcomeCode', 'creditorInstitutionId', 'amount', 'flowId', 'insertedTimestamp', 'action'],
+    displayedColumns: [
+      'iuv',
+      'iur',
+      'idsp',
+      'amount',
+      'paymentOutcomeDate',
+      'flowId',
+      'insertedTimestamp',
+      'creditorInstitutionId',
+      'revisionNumber',
+      'action',
+    ],
     expandedElement: null,
   };
   fb: FormBuilder = new FormBuilder();
@@ -104,37 +118,45 @@ export class RicercaFlussiRendicontazioneComponent {
     this.searchForm.reset();
   }
 
-  search(page?: number, sort?: string) {
+  search(page?: number, sort?: string): void {
+    if (this.searchForm.invalid) {
+      this.searchForm.markAllAsTouched();
+      return;
+    }
+
     this.fdrTableState.dataSource = [];
     this.iurTableState.dataSource = [];
     const formValues = this.searchForm.getRawValue();
+    const flowId = formValues.flowId?.trim();
+    const iuv = formValues.iuv?.trim();
+    const iur = formValues.iur?.trim();
     const params = {
       businessDayFrom: formValues.businessDayFrom || undefined,
       businessDayTo: formValues.businessDayTo || undefined,
       creditorInstitutionId: formValues.creditorInstitutionId || undefined,
       page: page ?? 0,
     };
-    if (formValues.flowId) {
+    if (flowId) {
       this.fdrTableState.enabled = true;
       this.iurTableState.enabled = false;
       this.fdrTableState.isLoadingResults = true;
       this.getFlows({
-        flowId: formValues.flowId,
+        flowId,
         ...params,
       });
-    } else if (formValues.iuv || formValues.iur) {
+    } else if (iuv || iur) {
       this.fdrTableState.enabled = true;
       this.iurTableState.enabled = true;
       this.fdrTableState.isLoadingResults = true;
       this.iurTableState.isLoadingResults = true;
       this.getFlows({
-        iuv: formValues.iuv || undefined,
-        iur: formValues.iur || undefined,
+        iuv: iuv || undefined,
+        iur: iur || undefined,
         ...params,
       });
       this.getPayments({
-        iuv: formValues.iuv || undefined,
-        iur: formValues.iur || undefined,
+        iuv: iuv || undefined,
+        iur: iur || undefined,
         ...params,
       });
     }
@@ -209,9 +231,9 @@ export class RicercaFlussiRendicontazioneComponent {
   private getFormValues(page?: number, sort?: string) {
     const formValues = this.searchForm.getRawValue();
     return {
-      flowId: formValues.flowId ?? undefined,
-      iur: formValues.iur ?? undefined,
-      iuv: formValues.iuv ?? undefined,
+      flowId: formValues.flowId?.trim() || undefined,
+      iur: formValues.iur?.trim() || undefined,
+      iuv: formValues.iuv?.trim() || undefined,
       businessDayFrom: formValues.businessDayFrom ?? undefined,
       businessDayTo: formValues.businessDayTo ?? undefined,
       creditorInstitutionId: formValues.creditorInstitutionId ?? undefined,

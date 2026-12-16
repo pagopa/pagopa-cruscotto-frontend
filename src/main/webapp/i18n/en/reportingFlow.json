@@ -2,14 +2,15 @@
   "pagopaCruscottoApp": {
     "reportingFlow": {
       "title": "Reporting flows",
-      "flowTab": "Flows",
-      "iurTab": "IUV",
+      "flowTab": "Flow",
+      "iurTab": "Payment",
       "filter": {
         "flowId": "Flow ID",
         "dateRange": "Date range",
         "paTransfer": "PA transfer",
         "iuv": "IUV",
-        "iur": "IUR"
+        "iur": "IUR",
+        "exactlyOneSearchIdentifier": "Enter exactly one identifier: Flow ID, IUV, or IUR."
       },
       "flowId": "Flow ID",
       "iuv": "IUV",
@@ -19,7 +20,8 @@
       "pspIntermediaryId": "PSP intermediary ID",
       "pspDescription": "PSP description",
       "pspCode": "PSP code",
-      "pspIntermediaryCode": "PSP intermediary code",
+      "pspIntermediaryCode": "PSP intermediary",
+      "pspIntermediaryDescription": "PSP intermediary description",
       "paymentCount": "Number of payments",
       "paymentsCount": "Number of payments",
       "paidAmount": "Paid amount",
@@ -32,7 +34,8 @@
       "idsp": "IDSP",
       "flowDateTime": "Flow date and time",
       "pspId": "PSP ID",
-      "creditorInstitutionId": "Creditor institution ID",
+      "creditorInstitutionId": "Domain ID",
+      "creditorInstitutionDescription": "Domain ID description",
       "paEmittente": "Issuing PA",
       "amountTransfer": "Transfer amount",
       "dateInserted": "Insertion date",

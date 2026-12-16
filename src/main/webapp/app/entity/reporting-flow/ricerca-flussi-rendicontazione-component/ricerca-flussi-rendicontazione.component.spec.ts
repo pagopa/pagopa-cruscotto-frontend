@@ -41,10 +41,13 @@ describe('RicercaFlussiRendicontazioneComponent', () => {
     component.searchForm.controls.iur.setValue('iur-1');
     fixture.detectChanges();
     expect(searchButton.disabled).toBe(true);
+    expect(component.searchForm.hasError('exactlyOneSearchIdentifier')).toBe(true);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
 
     component.searchForm.controls.flowId.setValue('');
     fixture.detectChanges();
     expect(searchButton.disabled).toBe(false);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
 
     component.searchForm.controls.iur.setValue('   ');
     component.searchForm.controls.iuv.setValue('iuv-1');

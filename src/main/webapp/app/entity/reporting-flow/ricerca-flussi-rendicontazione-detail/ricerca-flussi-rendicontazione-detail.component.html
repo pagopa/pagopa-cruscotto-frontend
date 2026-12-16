@@ -1,6 +1,8 @@
 <div>
   <div class="d-flex align-items-center justify-content-between w-100 mb-5">
-    <div class="h2" jhiTranslate="pagopaCruscottoApp.reportingFlow.title">Dettaglio flusso di rendicontazione</div>
+    <h2>
+      <span jhiTranslate="pagopaCruscottoApp.reportingFlow.title">Dettaglio flusso di rendicontazione</span>: {{ flow().flowId || '--' }}
+    </h2>
     <div>
       <button mat-stroked-button color="primary" type="button" (click)="exportRevisionPayments('xls')" [disabled]="isLoadingExcel">
         @if (isLoadingExcel) {
@@ -25,62 +27,63 @@
   <mat-card class="mat-elevation-z8 mb-4">
     <mat-card-content>
       <div class="row custom-row">
-        <div class="col-lg-1">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionId"></span>
-          <p class="p-2 bg-light">{{ flow().creditorInstitutionId }}</p>
-        </div>
-        <div class="col-lg-3">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionDescription"></span>
-          <p class="p-2 bg-light">{{ flow().creditorInstitutionDescription }}</p>
-        </div>
-        <div class="col-lg-1">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspCode"></span>
-          <p class="p-2 bg-light">{{ flow().pspCode }}</p>
-        </div>
-        <div class="col-lg-3">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspDescription"></span>
-          <p class="p-2 bg-light">{{ flow().pspDescription }}</p>
-        </div>
-        <div class="col-lg-1">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryCode"></span>
-          <p class="p-2 bg-light">{{ flow().pspIntermediaryCode }}</p>
-        </div>
-        <div class="col-lg-3">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryDescription"></span>
-          <p class="p-2 bg-light">{{ flow().pspIntermediaryDescription }}</p>
-        </div>
+        <!-- sezione date: Data arrivo (Timestamp di inserimento), Data e ora del flusso, data regolamento -->
 
         <div class="col-lg-4">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.flowId">ID flusso</span>
-          <p class="p-2 bg-light">{{ flow().flowId }}</p>
-        </div>
-        <div class="col-lg-2">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.insertedTimestamp">Timestamp di inserimento</span>
-          <p class="p-2 bg-light">{{ flow().insertedTimestamp | date: 'yyyy-MM-dd HH:mm:ss.SSS' }}</p>
+          <p class="p-2 bg-light">{{ (flow().insertedTimestamp | date: 'yyyy-MM-dd HH:mm:ss.SSS') || '--' }}</p>
         </div>
-        <div class="col-lg-2">
+        <div class="col-lg-4">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.flowDateTime">Data e ora del flusso</span>
-          <p class="p-2 bg-light">{{ flow().flowDateTime | date: 'yyyy-MM-dd HH:mm:ss.SSS' }}</p>
+          <p class="p-2 bg-light">{{ (flow().flowDateTime | date: 'yyyy-MM-dd HH:mm:ss') || '--' }}</p>
         </div>
-        <div class="col-lg-2">
+        <div class="col-lg-4">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.settlementDate">Data di liquidazione</span>
-          <p class="p-2 bg-light">{{ flow().settlementDate | date: 'yyyy-MM-dd' }}</p>
+          <p class="p-2 bg-light">{{ (flow().settlementDate | date: 'yyyy-MM-dd') || '--' }}</p>
+        </div>
+        <!-- sezione causale, id univoco, pagamenti e importo -->
+
+        <div class="col-lg-5">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.reason">Causale</span>
+          <p class="p-2 bg-light">{{ flow().reason || '--' }}</p>
+        </div>
+        <div class="col-lg-5">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.revisionId">ID unico</span>
+          <p class="p-2 bg-light">{{ flow().revisionId || '--' }}</p>
         </div>
         <div class="col-lg-1">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.paymentCount">Pagamenti</span>
-          <p class="p-2 bg-light">{{ flow().paymentsCount }}</p>
+          <p class="p-2 bg-light">{{ flow().paymentsCount || '--' }}</p>
         </div>
         <div class="col-lg-1">
           <span jhiTranslate="pagopaCruscottoApp.reportingFlow.paidAmount">Importo</span>
-          <p class="p-2 bg-light">{{ flow().paidAmount | currency: 'EUR' }}</p>
+          <p class="p-2 bg-light">{{ (flow().paidAmount | currency: 'EUR') || '--' }}</p>
         </div>
-        <div class="col-lg-6">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.reason">Causale</span>
-          <p class="p-2 bg-light">{{ flow().reason }}</p>
+
+        <!-- sezione anagrafica: Ente Creditore (ID DOMINIO) Descrizione EC , PSP descrizione PSP, Intermediario PSP e descrizione intermediario PSP -->
+        <div class="col-lg-1">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionId">Ente Creditore</span>
+          <p class="p-2 bg-light">{{ flow().creditorInstitutionId || '--' }}</p>
         </div>
-        <div class="col-lg-6">
-          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.revisionId">ID unico</span>
-          <p class="p-2 bg-light">{{ flow().revisionId }}</p>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionDescription">Descrizione EC</span>
+          <p class="p-2 bg-light">{{ flow().creditorInstitutionDescription || '--' }}</p>
+        </div>
+        <div class="col-lg-1">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspCode">PSP</span>
+          <p class="p-2 bg-light">{{ flow().pspCode || '--' }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspDescription">Descrizione Psp</span>
+          <p class="p-2 bg-light">{{ flow().pspDescription || '--' }}</p>
+        </div>
+        <div class="col-lg-1">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryCode">Interm</span>
+          <p class="p-2 bg-light">{{ flow().pspIntermediaryCode || '--' }}</p>
+        </div>
+        <div class="col-lg-3">
+          <span jhiTranslate="pagopaCruscottoApp.reportingFlow.pspIntermediaryDescription">Interm desc</span>
+          <p class="p-2 bg-light">{{ flow().pspIntermediaryDescription || '--' }}</p>
         </div>
       </div>
       @if (isLoadingRevisions) {
@@ -94,7 +97,7 @@
           <mat-select [value]="flow().revisionId" (selectionChange)="switchRevision($event.value)">
             @for (revision of revisions; track revision.revisionId; let index = $index) {
               <mat-option [value]="revision.revisionId"
-                >{{ index + 1 }} - {{ revision.insertedTimestamp | date: 'dd/MM/yyyy HH:mm' }}</mat-option
+                >{{ index + 1 }} - {{ (revision.insertedTimestamp | date: 'dd/MM/yyyy HH:mm') || '--' }}</mat-option
               >
             }
           </mat-select>
@@ -117,41 +120,41 @@
         ></mat-paginator>
       }
       <table mat-table [dataSource]="dataSource" class="w-100" matSort matSortDisableClear (matSortChange)="getPayments(undefined, $event)">
-        <ng-container matColumnDef="recordId">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header="recordId">
-            {{ 'pagopaCruscottoApp.reportingFlow.recordId' | translate }}
+        <ng-container matColumnDef="idsp">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="idsp">
+            {{ 'pagopaCruscottoApp.reportingFlow.idsp' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.recordId }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.idsp || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="revisionId">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="revisionId">
             {{ 'pagopaCruscottoApp.reportingFlow.revisionId' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.revisionId }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.revisionId || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="flowId">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="flowId">
             {{ 'pagopaCruscottoApp.reportingFlow.flowId' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.flowId }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.flowId || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="iuv">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="iuv">
             {{ 'pagopaCruscottoApp.reportingFlow.iuv' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.iuv }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.iuv || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="iur">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="iur">
             {{ 'pagopaCruscottoApp.reportingFlow.iur' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.iur }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.iur || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="amount">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="amount">
             {{ 'pagopaCruscottoApp.reportingFlow.amount' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.amount | currency: 'EUR' }}</td>
+          <td mat-cell *matCellDef="let row">{{ (row.amount | currency: 'EUR') || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="outcomeCode">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="outcomeCode">
@@ -163,49 +166,49 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header="paymentOutcomeDate">
             {{ 'pagopaCruscottoApp.reportingFlow.paymentOutcomeDate' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.paymentOutcomeDate | date: 'dd/MM/yyyy' }}</td>
+          <td mat-cell *matCellDef="let row">{{ (row.paymentOutcomeDate | date: 'dd/MM/yyyy') || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="idsp">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="idsp">
             {{ 'pagopaCruscottoApp.reportingFlow.idsp' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.idsp }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.idsp || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="flowDateTime">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="flowDateTime">
             {{ 'pagopaCruscottoApp.reportingFlow.flowDateTime' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.flowDateTime | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+          <td mat-cell *matCellDef="let row">{{ (row.flowDateTime | date: 'dd/MM/yyyy HH:mm:ss') || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="pspId">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="pspId">
             {{ 'pagopaCruscottoApp.reportingFlow.pspId' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.pspId }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.pspId || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="pspIntermediaryId">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="pspIntermediaryId">
             {{ 'pagopaCruscottoApp.reportingFlow.pspIntermediaryId' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.pspIntermediaryId }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.pspIntermediaryId || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="insertedTimestamp">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="insertedTimestamp">
             {{ 'pagopaCruscottoApp.reportingFlow.insertedTimestamp' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.insertedTimestamp | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+          <td mat-cell *matCellDef="let row">{{ (row.insertedTimestamp | date: 'dd/MM/yyyy HH:mm:ss') || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="creditorInstitutionId">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="creditorInstitutionId">
             {{ 'pagopaCruscottoApp.reportingFlow.creditorInstitutionId' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.creditorInstitutionId }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.creditorInstitutionId || '--' }}</td>
         </ng-container>
         <ng-container matColumnDef="dateInserted">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="dateInserted">
             {{ 'pagopaCruscottoApp.reportingFlow.dateInserted' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.dateInserted | date: 'dd/MM/yyyy' }}</td>
+          <td mat-cell *matCellDef="let row">{{ (row.dateInserted | date: 'dd/MM/yyyy') || '--' }}</td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>

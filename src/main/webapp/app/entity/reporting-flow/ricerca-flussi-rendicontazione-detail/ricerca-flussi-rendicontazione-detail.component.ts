@@ -19,6 +19,7 @@ import { ResolveFn, Router, RouterLink } from '@angular/router';
 import { ReportingFlowService } from '../reporting-flow.service';
 import { catchError, EMPTY } from 'rxjs';
 import { TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
+import TranslateDirective from 'app/shared/language/translate.directive';
 
 @Component({
   selector: 'jhi-ricerca-flussi-rendicontazione-detail',
@@ -37,6 +38,7 @@ import { TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
     MatTooltipModule,
     MatSelectModule,
     TranslateModule,
+    TranslateDirective,
     DatePipe,
     CurrencyPipe,
     RouterLink,
@@ -47,17 +49,7 @@ import { TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
 export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
   flow = input.required<IFlowRevisionDetailDTO>();
   dataSource: IReportedPaymentRowDTO[] = [];
-  displayedColumns = [
-    'iuv',
-    'iur',
-    'amount',
-    'paymentOutcomeDate',
-    'flowDateTime',
-    'pspId',
-    'pspIntermediaryId',
-    'creditorInstitutionId',
-    'dateInserted',
-  ];
+  displayedColumns = ['iuv', 'iur', 'amount', 'idsp', 'outcomeCode', 'paymentOutcomeDate'];
   page = 0;
   pageSize = 10;
   sort: string = '';
