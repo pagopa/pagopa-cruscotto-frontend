@@ -28,7 +28,7 @@
               class="nav-item-btn"
               [matMenuTriggerFor]="pagamentiMenu"
               [class.active]="isActive([ricercaOperazioniItem, ricercaMassivaItem])"
-              *jhiHasAnyAuthorityMenu="[ricercaOperazioniItem, ricercaMassivaItem]"
+              *jhiHasAnyAuthority="Authority.SERT_SEARCH"
             >
               Pagamenti
               <mat-icon fontSet="material-symbols-outlined" class="mr-2">arrow_drop_down</mat-icon>
@@ -36,8 +36,7 @@
           </ng-container>
         </ng-container>
 
-        <!-- *jhiHasAnyAuthority="'FDR_RESOURCE'"> -->
-        <button mat-button class="nav-item-btn" [routerLink]="['entity', 'reporting-flow']">
+        <button mat-button class="nav-item-btn" [routerLink]="['entity', 'reporting-flow']" *jhiHasAnyAuthority="Authority.FDR_RESOURCE">
           Flussi di rendicontazione
           <mat-icon fontSet="material-symbols-outlined" class="mr-2">arrow_drop_down</mat-icon>
         </button>
@@ -149,9 +148,9 @@
         </button>
       </ng-container>
 
-      <button mat-menu-item class="header-nav-menu-item" [routerLink]="['/entity/reporting-flow']" [routerLinkActive]="['active']">
+      <!-- <button mat-menu-item class="header-nav-menu-item" [routerLink]="['/entity/reporting-flow']" [routerLinkActive]="['active']">
         Flussi di rendicontazione
-      </button>
+      </button> -->
     </mat-menu>
 
     <mat-menu #anagraficaMenu="matMenu" panelClass="header-nav-menu">

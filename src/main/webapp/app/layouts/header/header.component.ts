@@ -283,6 +283,7 @@ export default class HeaderComponent implements OnInit, OnDestroy {
   destroyed = new Subject();
   currentRange?: 'XSmall' | 'Small' | 'Medium' | 'Large' | 'XLarge';
 
+  protected readonly Authority = Authority;
   private readonly accountService = inject(AccountService);
   private readonly router = inject(Router);
   private readonly loginService = inject(LoginService);
