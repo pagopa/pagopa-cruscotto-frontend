@@ -21,10 +21,6 @@ tr.example-detail-row {
   height: 0;
 }
 
-tr.example-element-row {
-  cursor: pointer;
-}
-
 tr.example-element-row:not(.example-expanded-row):hover {
   background: whitesmoke;
 }
@@ -49,20 +45,6 @@ tr.example-element-row:not(.example-expanded-row):active {
   display: flex;
   flex-wrap: wrap;
   min-height: 0;
-}
-
-.example-element-symbol {
-  font-weight: bold;
-  font-size: 40px;
-  line-height: normal;
-}
-
-.example-element-description {
-  padding: 16px;
-}
-
-.example-element-description-attribution {
-  opacity: 0.5;
 }
 
 .example-toggle-button {

@@ -69,7 +69,6 @@ export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
   }
 
   getPayments(page?: PageEvent, sort?: Sort) {
-    this.dataSource = [];
     this.isLoadingResults = true;
     if (sort) this.sort = `${sort.active},${sort.direction}`;
     this.reportingFlowService
@@ -84,6 +83,7 @@ export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
           this.dataSource = response.body ?? [];
           this.resultsLength = Number(response.headers.get(TOTAL_COUNT_RESPONSE_HEADER)) || 0;
         },
+        error: e => (this.dataSource = []),
         complete: () => (this.isLoadingResults = false),
       });
   }

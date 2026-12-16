@@ -123,9 +123,6 @@ export class RicercaFlussiRendicontazioneComponent {
       this.searchForm.markAllAsTouched();
       return;
     }
-
-    this.fdrTableState.dataSource = [];
-    this.iurTableState.dataSource = [];
     const formValues = this.searchForm.getRawValue();
     const flowId = formValues.flowId?.trim();
     const iuv = formValues.iuv?.trim();
@@ -169,8 +166,11 @@ export class RicercaFlussiRendicontazioneComponent {
         this.fdrTableState.resultsLength = Number(response.headers.get(TOTAL_COUNT_RESPONSE_HEADER)) || 0;
         this.fdrTableState.isLoadingResults = false;
       },
-      error: e => console.error(e),
-      complete: () => console.info('complete'),
+      error: e => {
+        this.fdrTableState.dataSource = [];
+        this.fdrTableState.resultsLength = 0;
+        this.fdrTableState.isLoadingResults = false;
+      },
     });
   }
 
@@ -181,33 +181,32 @@ export class RicercaFlussiRendicontazioneComponent {
         this.iurTableState.resultsLength = Number(response.headers.get(TOTAL_COUNT_RESPONSE_HEADER)) || 0;
         this.iurTableState.isLoadingResults = false;
       },
-      error: e => console.error(e),
-      complete: () => console.info('complete'),
+      error: e => {
+        this.iurTableState.dataSource = [];
+        this.fdrTableState.resultsLength = 0;
+        this.iurTableState.isLoadingResults = false;
+      },
     });
   }
 
   sortFdrTable(event: Sort) {
-    this.fdrTableState.dataSource = [];
     this.fdrTableState.isLoadingResults = true;
     this.fdrTableState.sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
     const request = this.getFormValues(0, this.fdrTableState.sort);
     this.getFlows(request);
   }
   sortIurTable(event: Sort) {
-    this.iurTableState.dataSource = [];
     this.iurTableState.isLoadingResults = true;
     this.iurTableState.sort = event && !(event instanceof PageEvent) ? `${event.active},${event.direction}` : undefined;
     const request = this.getFormValues(0, this.iurTableState.sort);
     this.getPayments(request);
   }
   changeFdrPage(event: PageEvent) {
-    this.fdrTableState.dataSource = [];
     this.fdrTableState.isLoadingResults = true;
     const request = this.getFormValues(event.pageIndex, this.fdrTableState.sort);
     this.getFlows(request);
   }
   changeIurPage(event: PageEvent) {
-    this.iurTableState.dataSource = [];
     this.iurTableState.isLoadingResults = true;
     const request = this.getFormValues(event.pageIndex, this.iurTableState.sort);
     this.getPayments(request);
