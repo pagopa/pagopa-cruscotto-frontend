@@ -159,7 +159,7 @@ export class RicercaMassivaComponent implements OnInit, OnDestroy {
     if (!instance.id) {
       return;
     }
-    void this.router.navigate(['/bulk/ricerca-massiva', instance.id, 'view']);
+    void this.router.navigate(['/entity/search-bulk', instance.id, 'view']);
   }
 
   // Recupera i dati dell'istanza e reindirizza alla pagina di creazione precompilando il form con i criteri di ricerca.
@@ -170,7 +170,7 @@ export class RicercaMassivaComponent implements OnInit, OnDestroy {
     const id = instance.id;
     this.subscriptions.add(
       this.bulkSearchService.get(id).subscribe(fullInstance => {
-        void this.router.navigate(['/bulk/ricerca-massiva/new'], { state: { duplicateInstance: fullInstance } });
+        void this.router.navigate(['/entity/search-bulk/new'], { state: { duplicateInstance: fullInstance } });
       }),
     );
   }

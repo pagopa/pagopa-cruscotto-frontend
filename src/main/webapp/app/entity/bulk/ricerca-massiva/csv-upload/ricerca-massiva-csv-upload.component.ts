@@ -72,7 +72,7 @@ export class RicercaMassivaCsvUploadComponent {
   }
 
   previousState(): void {
-    void this.router.navigate(['/bulk/ricerca-massiva']);
+    void this.router.navigate(['/entity/search-bulk']);
   }
 
   toggleGuide(): void {
@@ -276,7 +276,7 @@ export class RicercaMassivaCsvUploadComponent {
     this.bulkSearchService.createFromCsv(name, selectedReports, fileToSubmit).subscribe({
       next: () => {
         this.isSubmitting = false;
-        void this.router.navigate(['/bulk/ricerca-massiva']);
+        void this.router.navigate(['/entity/search-bulk']);
       },
       error: (error: HttpErrorResponse) => {
         this.isSubmitting = false;

@@ -193,7 +193,7 @@ export class RicercaMassivaCreateComponent implements OnInit, OnDestroy {
     if (this.isLoadingDetail || this.isSaving) {
       return;
     }
-    void this.router.navigate(['/bulk/ricerca-massiva']);
+    void this.router.navigate(['/entity/search-bulk']);
   }
 
   save(): void {
