@@ -46,9 +46,10 @@ export class ReportingFlowService {
     if (req.businessDayFrom) params = params.set('businessDayFrom', dayjs(req.businessDayFrom).format(DATE_FORMAT));
     if (req.businessDayTo) params = params.set('businessDayTo', dayjs(req.businessDayTo).format(DATE_FORMAT));
     if (req.creditorInstitutionId) params = params.set('creditorInstitutionId', req.creditorInstitutionId);
-    if (req.page != null) params = params.set('page', req.page);
-    if (req.size != null) params = params.set('size', req.size);
     if (req.sort) params = params.set('sort', req.sort);
+    if (req.page != null) params = params.set('page', req.page);
+    // if (req.size != null) params = params.set('size', req.size);
+    params = params.set('size', req.size ? req.size : 20);
     return params;
   }
 
@@ -60,9 +61,10 @@ export class ReportingFlowService {
   //GET /fdr/flow-revisions/{revisionId}/payments
   getRevisionPayments(req: IFlowRevisionPaymentRequest): Observable<HttpResponse<IReportedPaymentRowDTO[]>> {
     let params = new HttpParams();
-    if (req.page != null) params = params.set('page', req.page);
-    if (req.size != null) params = params.set('size', req.size);
     if (req.sort) params = params.set('sort', req.sort);
+    if (req.page != null) params = params.set('page', req.page);
+    // if (req.size != null) params = params.set('size', req.size);
+    params = params.set('size', req.size ? req.size : 20);
     return this.http
       .get<IReportedPaymentRowDTO[]>(`${this.resourceUrl}/flow-revisions/${encodeURIComponent(req.revisionId)}/payments`, {
         params,

@@ -93,19 +93,6 @@
 </mat-card>
 
 <ng-template #fdrTable>
-  @if (fdrTableState.resultsLength > fdrTableState.pageSize) {
-    <mat-paginator
-      [pageSize]="fdrTableState.pageSize"
-      [hidePageSize]="true"
-      [pageIndex]="fdrTableState.page"
-      [disabled]="fdrTableState.isLoadingResults"
-      [length]="fdrTableState.resultsLength"
-      (page)="changeFdrPage($event)"
-      showFirstLastButtons
-      aria-label="Select page"
-    >
-    </mat-paginator>
-  }
   <div class="table-loading-container">
     <table
       mat-table
@@ -195,6 +182,19 @@
         </td>
       </tr>
     </table>
+    @if (fdrTableState.resultsLength > fdrTableState.pageSize) {
+      <mat-paginator
+        [pageSize]="fdrTableState.pageSize"
+        [hidePageSize]="true"
+        [pageIndex]="fdrTableState.page"
+        [disabled]="fdrTableState.isLoadingResults"
+        [length]="fdrTableState.resultsLength"
+        (page)="changeFdrPage($event)"
+        showFirstLastButtons
+        aria-label="Select page"
+      >
+      </mat-paginator>
+    }
     @if (fdrTableState.isLoadingResults) {
       <div class="table-loading-overlay" role="status" aria-live="polite">
         <span class="spinner-border text-light" aria-hidden="true"></span>
@@ -205,18 +205,6 @@
 </ng-template>
 
 <ng-template #iurTable>
-  @if (iurTableState.resultsLength > iurTableState.pageSize) {
-    <mat-paginator
-      [pageSize]="iurTableState.pageSize"
-      [hidePageSize]="true"
-      [pageIndex]="iurTableState.page"
-      [disabled]="iurTableState.isLoadingResults"
-      [length]="iurTableState.resultsLength"
-      (page)="changeIurPage($event)"
-      showFirstLastButtons
-      aria-label="Select page"
-    ></mat-paginator>
-  }
   <div class="table-loading-container">
     <table
       mat-table
@@ -334,6 +322,14 @@
                     <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.outcomeCode"></div>
                     <div class="fw-bold">{{ element.outcomeCode }}</div>
                   </div>
+                  <div class="col-2 ps-2">
+                    <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.outcomeCode"></div>
+                    <div class="fw-bold">{{ element.outcomeCode }}</div>
+                  </div>
+                  <div class="col-2 ps-2">
+                    <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.outcomeCode"></div>
+                    <div class="fw-bold">{{ element.outcomeCode }}</div>
+                  </div>
                   <div class="col-2">
                     <div class="text-muted small" jhiTranslate="pagopaCruscottoApp.reportingFlow.creditorInstitutionDescription"></div>
                     <div class="fw-bold">{{ element.creditorInstitutionDescription || '--' }}</div>
@@ -377,6 +373,18 @@
         </td>
       </tr>
     </table>
+    @if (iurTableState.resultsLength > iurTableState.pageSize) {
+      <mat-paginator
+        [pageSize]="iurTableState.pageSize"
+        [hidePageSize]="true"
+        [pageIndex]="iurTableState.page"
+        [disabled]="iurTableState.isLoadingResults"
+        [length]="iurTableState.resultsLength"
+        (page)="changeIurPage($event)"
+        showFirstLastButtons
+        aria-label="Select page"
+      ></mat-paginator>
+    }
     @if (iurTableState.isLoadingResults) {
       <div class="table-loading-overlay" role="status" aria-live="polite">
         <span class="spinner-border text-light" aria-hidden="true"></span>

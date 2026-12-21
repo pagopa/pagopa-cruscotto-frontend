@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, inject, input, OnInit } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -17,7 +17,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { IFlowRevisionDetailDTO, IFlowRevisionNavigationDTO, IReportedPaymentRowDTO } from '../reporting-flow.model';
 import { ResolveFn, Router, RouterLink } from '@angular/router';
 import { ReportingFlowService } from '../reporting-flow.service';
-import { catchError, EMPTY } from 'rxjs';
+import { catchError, EMPTY, finalize, Subscription } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
 import TranslateDirective from 'app/shared/language/translate.directive';
 
@@ -62,29 +63,46 @@ export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
 
   private readonly reportingFlowService = inject(ReportingFlowService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private paymentSubscription?: Subscription;
+
+  constructor() {
+    effect(() => {
+      const revisionId = this.flow().revisionId;
+      if (revisionId) {
+        this.getPayments({ pageIndex: 0, pageSize: 10, length: 0 });
+      }
+    });
+  }
 
   ngOnInit(): void {
-    this.getPayments({ pageIndex: 0, pageSize: 10, length: 0 });
     this.getRevisions();
   }
 
   getPayments(page?: PageEvent, sort?: Sort) {
+    this.paymentSubscription?.unsubscribe();
     this.isLoadingResults = true;
     if (sort) this.sort = `${sort.active},${sort.direction}`;
-    this.reportingFlowService
+    this.paymentSubscription = this.reportingFlowService
       .getRevisionPayments({
         revisionId: this.flow().revisionId!,
         page: page ? page.pageIndex : 0,
         size: page ? page.pageSize : 20,
         sort: this.sort,
       })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.isLoadingResults = false)),
+      )
       .subscribe({
         next: response => {
           this.dataSource = response.body ?? [];
           this.resultsLength = Number(response.headers.get(TOTAL_COUNT_RESPONSE_HEADER)) || 0;
         },
-        error: e => (this.dataSource = []),
-        complete: () => (this.isLoadingResults = false),
+        error: error => {
+          this.dataSource = [];
+          console.error(error);
+        },
       });
   }
 
@@ -111,7 +129,6 @@ export class RicercaFlussiRendicontazioneDetailComponent implements OnInit {
   switchRevision(revisionId: string): void {
     if (revisionId && revisionId !== this.flow().revisionId) {
       void this.router.navigate(['/entity/reporting-flow', revisionId]);
-      this.getPayments({ pageIndex: 0, pageSize: 10, length: 0 });
     }
   }
 
