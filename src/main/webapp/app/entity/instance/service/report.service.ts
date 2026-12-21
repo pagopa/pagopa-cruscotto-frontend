@@ -10,7 +10,7 @@ type EntityResponseType = HttpResponse<any>;
 export class ReportService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/reports');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/reports');
 
   checkStatus(id: number): Observable<EntityResponseType> {
     return this.http.get<EntityResponseType>(`${this.resourceUrl}/${id}/status`, { observe: 'response' });

@@ -22,7 +22,7 @@ export class AccountService {
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
   save(account: Account): Observable<{}> {
-    return this.http.post(this.applicationConfigService.getEndpointFor('api/account'), account);
+    return this.http.post(this.applicationConfigService.getPartnerEndpoint('api/account'), account);
   }
 
   authenticate(identity: Account | null): void {
@@ -86,9 +86,9 @@ export class AccountService {
   }
 
   private fetch(): Observable<Account> {
-    return this.http.get<Account>(this.applicationConfigService.getEndpointFor('api/account')).pipe(
+    return this.http.get<Account>(this.applicationConfigService.getPartnerEndpoint('api/account')).pipe(
       switchMap(account =>
-        this.http.get<Account>(this.applicationConfigService.getSertEndpointFor('api/account')).pipe(
+        this.http.get<Account>(this.applicationConfigService.getPaymentsEndpoint('api/account')).pipe(
           map(sertAccount => ({ ...account, authorities: [...new Set([...account.authorities, ...sertAccount.authorities])] })),
           catchError(() => of(account)),
         ),

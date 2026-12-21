@@ -15,7 +15,7 @@ export class FunctionService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/auth-functions');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/auth-functions');
 
   create(authFunction: NewFunction): Observable<EntityResponseType> {
     return this.http.post<IFunction>(this.resourceUrl, authFunction, { observe: 'response' });

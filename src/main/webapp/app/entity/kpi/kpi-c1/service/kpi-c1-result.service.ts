@@ -28,7 +28,7 @@ export class KpiC1ResultService {
   constructor(http: HttpClient, applicationConfigService: ApplicationConfigService) {
     this.http = http;
     this.applicationConfigService = applicationConfigService;
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('api/kpi-results/c1/module');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/kpi-results/c1/module');
   }
 
   /**

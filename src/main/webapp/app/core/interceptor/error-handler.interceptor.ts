@@ -19,7 +19,10 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
             (err.url?.includes('/api/transfers/') ||
               err.url?.includes('/api/extra/') ||
               err.url?.includes('/api/workflows/') ||
-              err.url?.includes('/api/search'));
+              err.url?.includes('/api/search') ||
+              err.url?.includes('/api/fdr/flows?') ||
+              err.url?.includes('/api/fdr/payments?') ||
+              (err.url?.includes('/api/fdr/flow-revisions/') && err.url?.includes('/payments?')));
 
           if (isExpectedNoData404) {
             return;

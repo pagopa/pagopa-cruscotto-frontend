@@ -10,7 +10,7 @@ import {
   PerimeterFilterPOSTDTO,
 } from '../../models/bulk-search.model';
 import { Dayjs } from 'dayjs/esm';
-import dayjs from '../../../config/dayjs';
+import dayjs from '../../../../config/dayjs';
 
 export interface RicercaMassivaCreateFormLookups {
   creditorInstitutions: LookupOption[];

@@ -1,0 +1,52 @@
+{
+  "pagopaCruscottoApp": {
+    "reportingFlow": {
+      "title": "Flussi di rendicontazione",
+      "flowTab": "Flusso",
+      "iurTab": "Pagamento",
+      "filter": {
+        "flowId": "ID flusso",
+        "dateRange": "Data",
+        "paTransfer": "PA transfer",
+        "iuv": "IUV",
+        "iur": "IUR",
+        "exactlyOneSearchIdentifier": "Indicare uno e un solo identificativo tra ID flusso, IUV e IUR."
+      },
+      "flowId": "ID flusso",
+      "iuv": "IUV",
+      "iur": "IUR",
+      "insertedTimestamp": "Data di inserimento",
+      "revisionOrdinal": "Revisione",
+      "pspIntermediaryId": "ID intermediario PSP",
+      "pspDescription": "Descrizione PSP",
+      "pspCode": "Codice PSP",
+      "pspIntermediaryCode": "Intermediario PSP",
+      "pspIntermediaryDescription": "Descrizione intermediario PSP",
+      "paymentCount": "Numero pagamenti",
+      "paymentsCount": "Numero pagamenti",
+      "paidAmount": "Importo pagato",
+      "recordId": "ID tecnico riga",
+      "revisionId": "ID revisione",
+      "revisionNumber": "Numero revisione",
+      "amount": "Importo",
+      "outcomeCode": "Codice esito",
+      "paymentOutcomeDate": "Data esito pagamento",
+      "idsp": "IDSP",
+      "flowDateTime": "Data e ora flusso",
+      "pspId": "ID PSP",
+      "creditorInstitutionId": "ID Dominio",
+      "creditorInstitutionDescription": "Descrizione ID Dominio",
+      "paEmittente": "PA emittente",
+      "amountTransfer": "Importo trasferimento",
+      "dateInserted": "Data inserimento",
+      "noResult": "Unica revisione per questo flusso",
+      "detailTitle": "Dettaglio flusso di rendicontazione",
+      "exportCsv": "Esporta CSV",
+      "exportXls": "Esporta Excel",
+      "psp": "PSP",
+      "settlementDate": "Data di regolamento",
+      "reason": "Causale",
+      "changeRevision": "Revisione attuale:"
+    }
+  }
+}

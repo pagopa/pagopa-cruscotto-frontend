@@ -38,7 +38,7 @@ describe('HealthService Service', () => {
       });
       const testRequest = httpMock.expectOne({
         method: 'GET',
-        url: applicationConfigService.getEndpointFor('management/health'),
+        url: applicationConfigService.getPartnerEndpoint('management/health'),
       });
       testRequest.flush(checkHealth);
 

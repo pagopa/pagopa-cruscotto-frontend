@@ -26,7 +26,7 @@ export class KpiA2ResultService {
   private readonly resourceUrl: string;
 
   constructor() {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('api/kpi-results/a2/module');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/kpi-results/a2/module');
   }
 
   /**

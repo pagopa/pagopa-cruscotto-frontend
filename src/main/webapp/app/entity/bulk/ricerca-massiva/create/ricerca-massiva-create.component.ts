@@ -16,7 +16,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
-import SharedModule from '../../../shared/shared.module';
+import SharedModule from '../../../../shared/shared.module';
 import { BulkLookupSelectComponent } from '../../shared/bulk-lookup-select/bulk-lookup-select.component';
 import {
   PaymentOutcome,
@@ -193,7 +193,7 @@ export class RicercaMassivaCreateComponent implements OnInit, OnDestroy {
     if (this.isLoadingDetail || this.isSaving) {
       return;
     }
-    void this.router.navigate(['/bulk/ricerca-massiva']);
+    void this.router.navigate(['/entity/search-bulk']);
   }
 
   save(): void {

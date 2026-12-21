@@ -351,6 +351,17 @@ mat-form-field.custom-form-select.mat-form-field-disabled .mat-mdc-text-field-wr
   }
 }
 
+.mat-mdc-no-data-row {
+  text-align: center;
+  height: 180px;
+
+  mat-icon {
+    height: 36px !important;
+    width: 36px !important;
+    padding-bottom: 8px;
+  }
+}
+
 .full-width-table {
   table-layout: fixed;
   width: 100%;
@@ -393,4 +404,20 @@ jhi-table-header-bar mat-paginator .mat-mdc-paginator-range-label {
   width: 100%;
   max-height: 500px;
   overflow: auto;
+}
+
+.table-loading-container {
+  position: relative;
+}
+
+.table-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #fff;
+  background-color: rgb(0 0 0 / 35%);
 }

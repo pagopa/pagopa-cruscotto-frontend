@@ -14,7 +14,7 @@ export class AuthInterceptor implements HttpInterceptor {
   private readonly msalService = inject(MsalService);
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const serverApiUrl = this.applicationConfigService.getEndpointFor('');
+    const serverApiUrl = this.applicationConfigService.getPartnerEndpoint('');
     const sertApiUrl = serverApiUrl ? serverApiUrl.replace(/\/cruscotto\/v1\/?$/, '/cruscotto-sert/v1') : '';
     const isAbsoluteExternalUrl =
       request.url.startsWith('http') &&

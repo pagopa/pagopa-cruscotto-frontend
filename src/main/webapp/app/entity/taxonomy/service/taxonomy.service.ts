@@ -26,7 +26,7 @@ export class TaxonomyService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/taxonomies');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/taxonomies');
 
   query(req?: any): Observable<EntityArrayResponseType> {
     const options = createRequestOption(req);

@@ -7,7 +7,7 @@ import { of, throwError } from 'rxjs';
 import { RicercaMassivaCreateComponent } from './ricerca-massiva-create.component';
 import { BulkSearchService } from '../../services/bulk-search.service';
 import { BulkLookupService } from '../../services/bulk-lookup.service';
-import dayjs from '../../../config/dayjs';
+import dayjs from '../../../../config/dayjs';
 
 describe('RicercaMassivaCreateComponent', () => {
   let fixture: ComponentFixture<RicercaMassivaCreateComponent>;
@@ -121,7 +121,7 @@ describe('RicercaMassivaCreateComponent', () => {
         perimeterFilter: expect.objectContaining({ paymentStatuses: ['OK'] }),
       }),
     );
-    expect(router.navigate).toHaveBeenCalledWith(['/bulk/ricerca-massiva']);
+    expect(router.navigate).toHaveBeenCalledWith(['/entity/search-bulk']);
     expect(comp.isSaving).toBe(false);
   });
 
@@ -278,6 +278,6 @@ describe('RicercaMassivaCreateComponent', () => {
   it('navigates back to the list on cancel', () => {
     comp.previousState();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/bulk/ricerca-massiva']);
+    expect(router.navigate).toHaveBeenCalledWith(['/entity/search-bulk']);
   });
 });

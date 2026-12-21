@@ -136,8 +136,8 @@ export default class HeaderComponent implements OnInit, OnDestroy {
         },
         {
           label: 'global.menu.registry.ricercaOperazioni',
-          route: '/entity/pago-pa/ricerca-operazioni',
-          permission: Authority.SERT_SEARCH,
+          route: '/entity/search-operations',
+          permission: Authority.PAGOPA_TAXONOMY_AGGREGATE_POSITION_INQUIRY, //TODO SERT_SEARCH
           xSmall: true,
           small: true,
           medium: true,
@@ -263,7 +263,7 @@ export default class HeaderComponent implements OnInit, OnDestroy {
   ricercaOperazioniMenuItem?: MenuItem;
   ricercaMassivaMenuItem: MenuItem = {
     label: 'global.menu.registry.ricercaMassiva',
-    route: '/bulk/ricerca-massiva',
+    route: '/entity/search-bulk',
     xSmall: true,
     small: true,
     medium: true,
@@ -283,6 +283,7 @@ export default class HeaderComponent implements OnInit, OnDestroy {
   destroyed = new Subject();
   currentRange?: 'XSmall' | 'Small' | 'Medium' | 'Large' | 'XLarge';
 
+  protected readonly Authority = Authority;
   private readonly accountService = inject(AccountService);
   private readonly router = inject(Router);
   private readonly loginService = inject(LoginService);

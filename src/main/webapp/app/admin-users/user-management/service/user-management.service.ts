@@ -24,7 +24,7 @@ export class UserManagementService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/auth-users');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/auth-users');
 
   create(user: IUser): Observable<EntityResponseType> {
     return this.http.post<IUser>(this.resourceUrl, user, { observe: 'response' });

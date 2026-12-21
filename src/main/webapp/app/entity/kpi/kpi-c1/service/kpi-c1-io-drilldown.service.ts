@@ -27,7 +27,7 @@ export class KpiC1IODrilldownService {
   private readonly resourceUrl: string;
 
   constructor() {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('api/kpi-c1-io-drilldown');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/kpi-c1-io-drilldown');
   }
 
   /**

@@ -15,7 +15,7 @@ export class GroupService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/auth-groups');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/auth-groups');
 
   create(authGroup: NewGroup): Observable<EntityResponseType> {
     return this.http.post<IGroup>(this.resourceUrl, authGroup, { observe: 'response' });

@@ -11,6 +11,6 @@ export class HealthService {
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
   checkHealth(): Observable<Health> {
-    return this.http.get<Health>(this.applicationConfigService.getEndpointFor('management/health'));
+    return this.http.get<Health>(this.applicationConfigService.getPartnerEndpoint('management/health'));
   }
 }

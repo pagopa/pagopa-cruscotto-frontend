@@ -8,7 +8,7 @@ const ricercaOperazioniRoutes: Routes = [
     path: '',
     loadComponent: () => import('./list/ricerca-operazioni.component').then(m => m.RicercaOperazioniComponent),
     data: {
-      // authorities: [Authority.RICERCA_OPERAZIONI_INQUIRY], TODO
+      authorities: [Authority.SERT_SEARCH],
     },
     canActivate: [UserRouteAccessService],
   },
@@ -16,7 +16,7 @@ const ricercaOperazioniRoutes: Routes = [
     path: ':paEmittente/:nav/view',
     component: RicercaOperazioniDetailComponent,
     data: {
-      // authorities: [Authority.RICERCA_OPERAZIONI_INQUIRY], TODO
+      authorities: [Authority.SERT_SEARCH],
     },
     canActivate: [UserRouteAccessService],
   },

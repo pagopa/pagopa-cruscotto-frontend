@@ -21,7 +21,7 @@ export class KpiB5AnalyticDataService {
   private readonly resourceUrl: string;
 
   constructor() {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('api/kpi-analytic-data/b5/module');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/kpi-analytic-data/b5/module');
   }
 
   /**

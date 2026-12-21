@@ -35,7 +35,7 @@ describe('PasswordResetFinish Service', () => {
 
       const testRequest = httpMock.expectOne({
         method: 'POST',
-        url: applicationConfigService.getEndpointFor('api/account/reset-password/finish'),
+        url: applicationConfigService.getPartnerEndpoint('api/account/reset-password/finish'),
       });
 
       // THEN

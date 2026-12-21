@@ -11,10 +11,10 @@ export class LogsService {
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
   changeLevel(name: string, configuredLevel: Level, service?: string): Observable<{}> {
-    return this.http.post(this.applicationConfigService.getEndpointFor(`management/loggers/${name}`, service), { configuredLevel });
+    return this.http.post(this.applicationConfigService.getPartnerEndpoint(`services/management/loggers/${name}`), { configuredLevel });
   }
 
   findAll(service?: string): Observable<LoggersResponse> {
-    return this.http.get<LoggersResponse>(this.applicationConfigService.getEndpointFor('management/loggers', service));
+    return this.http.get<LoggersResponse>(this.applicationConfigService.getPartnerEndpoint('services/management/loggers'));
   }
 }

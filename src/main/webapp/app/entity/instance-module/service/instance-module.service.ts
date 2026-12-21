@@ -33,7 +33,7 @@ export class InstanceModuleService {
   constructor(http: HttpClient, applicationConfigService: ApplicationConfigService) {
     this.http = http;
     this.applicationConfigService = applicationConfigService;
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('api/instance-modules');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/instance-modules');
   }
 
   /**

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import dayjs from '../../../config/dayjs';
+import dayjs from '../../../../config/dayjs';
 import { RicercaMassivaCreateFormService } from './ricerca-massiva-create-form.service';
 
 describe('RicercaMassivaCreateFormService', () => {

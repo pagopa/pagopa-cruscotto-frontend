@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { IFilterPagination } from '../../../shared/pagination/filter.pagination';
 import { IParam, ISortField, TypeData } from '../../../shared/pagination/filter.model';
-import dayjs from 'dayjs';
+import dayjs from 'dayjs/esm';
 
 @Injectable({
   providedIn: 'root',

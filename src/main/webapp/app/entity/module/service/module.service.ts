@@ -19,7 +19,7 @@ export class ModuleService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/modules');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/modules');
 
   getWithoutConfiguration(req?: any): Observable<EntityArrayResponseType> {
     const options = createRequestOption(req);

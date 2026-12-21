@@ -25,7 +25,7 @@ export class ShutdownService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/shutdowns');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/shutdowns');
 
   create(shutdown: NewShutdown): Observable<EntityResponseType> {
     const copy = this.convertShutdownFromClient(shutdown);

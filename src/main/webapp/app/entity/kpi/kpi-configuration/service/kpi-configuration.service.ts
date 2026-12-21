@@ -14,7 +14,7 @@ export class KpiConfigurationService {
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
 
-  private readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/kpi-configurations');
+  private readonly resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/kpi-configurations');
 
   query(req?: any): Observable<EntityArrayResponseType> {
     const options = createRequestOption(req);

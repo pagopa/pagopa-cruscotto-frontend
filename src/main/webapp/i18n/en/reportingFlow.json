@@ -1,0 +1,52 @@
+{
+  "pagopaCruscottoApp": {
+    "reportingFlow": {
+      "title": "Reporting flows",
+      "flowTab": "Flow",
+      "iurTab": "Payment",
+      "filter": {
+        "flowId": "Flow ID",
+        "dateRange": "Date range",
+        "paTransfer": "PA transfer",
+        "iuv": "IUV",
+        "iur": "IUR",
+        "exactlyOneSearchIdentifier": "Enter exactly one identifier: Flow ID, IUV, or IUR."
+      },
+      "flowId": "Flow ID",
+      "iuv": "IUV",
+      "iur": "IUR",
+      "insertedTimestamp": "Insertion date",
+      "revisionOrdinal": "Revision",
+      "pspIntermediaryId": "PSP intermediary ID",
+      "pspDescription": "PSP description",
+      "pspCode": "PSP code",
+      "pspIntermediaryCode": "PSP intermediary",
+      "pspIntermediaryDescription": "PSP intermediary description",
+      "paymentCount": "Number of payments",
+      "paymentsCount": "Number of payments",
+      "paidAmount": "Paid amount",
+      "recordId": "Technical row ID",
+      "revisionId": "Revision ID",
+      "revisionNumber": "Revision number",
+      "amount": "Amount",
+      "outcomeCode": "Outcome code",
+      "paymentOutcomeDate": "Payment outcome date",
+      "idsp": "IDSP",
+      "flowDateTime": "Flow date and time",
+      "pspId": "PSP ID",
+      "creditorInstitutionId": "Domain ID",
+      "creditorInstitutionDescription": "Domain ID description",
+      "paEmittente": "Issuing PA",
+      "amountTransfer": "Transfer amount",
+      "dateInserted": "Insertion date",
+      "noResult": "Only revision of this flow",
+      "detailTitle": "Reporting flow details",
+      "exportCsv": "Export CSV",
+      "exportXls": "Export Excel",
+      "psp": "PSP",
+      "settlementDate": "Settlement date",
+      "reason": "Reason",
+      "changeRevision": "Current revision:"
+    }
+  }
+}

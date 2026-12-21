@@ -22,7 +22,7 @@ export class KpiA2WrongTaxCodesService {
   private readonly resourceUrl: string;
 
   constructor() {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('api/kpi-a2-analytic-incorrect-taxonomy-data');
+    this.resourceUrl = this.applicationConfigService.getPartnerEndpoint('api/kpi-a2-analytic-incorrect-taxonomy-data');
   }
 
   /**
